@@ -10,9 +10,9 @@ Escolha um vídeo e uma faixa. O AMK analisa batidas, graves e mudanças de cena
 
 Cole um link individual do YouTube ou do YouTube Music em **Baixar**. O AMK lista os formatos, as resoluções e as taxas de quadros compatíveis que a fonte disponibiliza. Para usar só o som, você pode baixar no formato original oferecido ou converter para **MP3** ou **WAV**. Escolha a pasta de destino e use mídias próprias ou autorizadas para download e edição.
 
-## Beta 1.10.11
+## Baixar a beta ou acessar o código
 
-A versão está em testes. Esta atualização inclui o **Reclame Aqui** no Assistente IA e na exportação. Você revisa o relato antes de enviar, e o AMK guarda uma cópia no computador. Os downloads públicos serão anunciados em [Releases](https://github.com/zenkaishindev/amk-video-studio/releases).
+Na [release 1.10.12 Beta](https://github.com/zenkaishindev/amk-video-studio/releases/tag/v1.10.12-beta), escolha o ZIP do **programa para Windows x64** ou o ZIP do **código-fonte**. O código do AMK está sob a [licença MIT](LICENSE). A release inclui instruções para preparar o motor de vídeo e compilar o projeto.
 
 ## Envie sua opinião
 
