@@ -2,6 +2,14 @@
 
 O AMK Video Studio é um **editor de vídeo amador e gratuito** para **Windows x64**, criado por **ZENKAISHIN** com o apoio de **inteligência artificial** e muito esforço do desenvolvedor na implementação, nos testes e na melhoria do programa. O editor reúne montagem, cortes, transições, mixagem e exportação.
 
+## Beat Sync — sincronização automática
+
+Escolha um vídeo e uma faixa. O AMK analisa batidas, graves e mudanças de cena e tenta alinhar os acontecimentos do vídeo ao ritmo. Você pode escolher o intervalo da música ou marcar o momento que quer destacar. Antes de exportar, confira o resultado no monitor. O Beat Sync trabalha com edições de 10 segundos.
+
+## Baixar vídeo ou música
+
+Cole um link individual do YouTube ou do YouTube Music em **Baixar**. O AMK lista os formatos, as resoluções e as taxas de quadros compatíveis que a fonte disponibiliza. Para usar só o som, você pode baixar no formato original oferecido ou converter para **MP3** ou **WAV**. Escolha a pasta de destino e use mídias próprias ou autorizadas para download e edição.
+
 ## Beta 1.10.11
 
 A versão está em testes. Esta atualização inclui o **Reclame Aqui** no Assistente IA e na exportação. Você revisa o relato antes de enviar, e o AMK guarda uma cópia no computador. Os downloads públicos serão anunciados em [Releases](https://github.com/zenkaishindev/amk-video-studio/releases).
