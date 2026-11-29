@@ -1,6 +1,6 @@
 # AMK Video Studio
 
-Editor de vídeo portátil para **Windows x64**, criado por **ZENKAISHIN** em parceria com Inteligência Artificial. O projeto busca oferecer uma opção gratuita para montagem, cortes, transições, mixagem e exportação de vídeo.
+O AMK Video Studio é um **editor de vídeo amador e gratuito** para **Windows x64**, criado por **ZENKAISHIN** com o apoio de **inteligência artificial** e muito esforço do desenvolvedor na implementação, nos testes e na melhoria do programa. O editor reúne montagem, cortes, transições, mixagem e exportação.
 
 ## Beta 1.10.11
 
