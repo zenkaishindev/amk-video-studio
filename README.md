@@ -24,3 +24,7 @@ Baixe [HALO-CUT-Setup-1.11.1.1-Windows-x64.exe](https://github.com/zenkaishindev
 No Windows x64 com .NET Framework 4.8 ou superior, abra o PowerShell na raiz e execute `.\build.ps1`. O executável é gerado em `build\AMK Beat Sync.exe`. Para editar e exportar com essa compilação, copie a pasta `motor` da instalação pública para junto do executável. Os motores e os recursos de terceiros têm licenças próprias. Veja [TERCEIROS.md](TERCEIROS.md).
 
 O código do HALO CUT está sob a [licença MIT](LICENSE). Use [Issues](https://github.com/zenkaishindev/halo-cut/issues) para contar o que funcionou, sugerir uma melhoria ou relatar falhas. Para um problema, informe a versão do Windows, a versão do HALO CUT e os passos para reproduzir.
+
+## Apoie o HALO CUT
+
+Se quiser ajudar a manter o projeto, você pode contribuir com qualquer valor pelo Pix. **Chave Pix** `47991010155`.
