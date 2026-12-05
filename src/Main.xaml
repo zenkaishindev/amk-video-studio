@@ -1,0 +1,2139 @@
+<Window xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" x:SynchronousMode="Async" x:AsyncRecords="8" Title="HALO CUT" Width="912" Height="814" MinWidth="700" MinHeight="610" WindowStartupLocation="CenterScreen" Background="{DynamicResource Back}" Foreground="{DynamicResource Halo.Text}" FontFamily="Segoe UI" FontSize="13" UseLayoutRounding="True">
+  <Window.Resources>
+    <GridLength x:Key="WorkspaceRailWidth">135</GridLength>
+    <GridLength x:Key="WorkspaceInspectorWidth">285</GridLength>
+    <GridLength x:Key="WorkspaceInspectorGap">8</GridLength>
+    <Visibility x:Key="EditorToolLabels">Visible</Visibility>
+    <Dock x:Key="EditorHelpDock">Right</Dock>
+    <!-- Public semantic tokens: the same dictionary is shared by all windows through HaloTheme. -->
+    <SolidColorBrush x:Key="Back" Color="#09090D" />
+    <SolidColorBrush x:Key="Surface" Color="#19191F" />
+    <SolidColorBrush x:Key="Edge" Color="#303039" />
+    <SolidColorBrush x:Key="Muted" Color="#A7A7B6" />
+    <SolidColorBrush x:Key="Halo.Background" Color="#09090D" />
+    <SolidColorBrush x:Key="Halo.Surface" Color="#19191F" />
+    <SolidColorBrush x:Key="Halo.Control" Color="#303039" />
+    <SolidColorBrush x:Key="Halo.Separator" Color="#303039" />
+    <SolidColorBrush x:Key="Halo.Border" Color="#81818F" />
+    <SolidColorBrush x:Key="Halo.Text" Color="#DADAE3" />
+    <SolidColorBrush x:Key="Halo.Text.Secondary" Color="#A7A7B6" />
+    <SolidColorBrush x:Key="Halo.Text.Disabled" Color="#898995" />
+    <SolidColorBrush x:Key="Halo.Accent" Color="#FF2449" />
+    <SolidColorBrush x:Key="Halo.Secondary" Color="#B28AFF" />
+    <SolidColorBrush x:Key="Halo.Primary" Color="#B91836" />
+    <SolidColorBrush x:Key="Halo.Primary.Border" Color="#FF2449" />
+    <SolidColorBrush x:Key="Halo.Primary.Text" Color="#FFFFFF" />
+    <SolidColorBrush x:Key="Halo.Focus" Color="#DADAE3" />
+    <SolidColorBrush x:Key="Halo.Hover" Color="#3B3B46" />
+    <SolidColorBrush x:Key="Halo.Selection" Color="#42212B" />
+    <SolidColorBrush x:Key="Halo.Attention" Color="#E6B85C" />
+    <SolidColorBrush x:Key="Halo.Error" Color="#FF8298" />
+    <SolidColorBrush x:Key="Halo.Success" Color="#72CBA1" />
+    <SolidColorBrush x:Key="Halo.Rendering" Color="#E6A573" />
+    <SolidColorBrush x:Key="Halo.Monitor" Color="#000000" />
+    <SolidColorBrush x:Key="Halo.Monitor.Text" Color="#DADAE3" />
+    <SolidColorBrush x:Key="Halo.Track.Text" Color="#000000" />
+    <RadialGradientBrush x:Key="Halo.Opening.Background" Center="0.5,0.3" GradientOrigin="0.5,0.3" RadiusX="0.65" RadiusY="0.75">
+      <GradientStop Color="#29121E" Offset="0" />
+      <GradientStop Color="#09090D" Offset="0.85" />
+    </RadialGradientBrush>
+    <LinearGradientBrush x:Key="Halo.Brand.Foreground" StartPoint="0,0" EndPoint="0,1">
+      <GradientStop Color="#FFFFFF" Offset="0" />
+      <GradientStop Color="#B7B7C5" Offset=".48" />
+      <GradientStop Color="#737381" Offset=".51" />
+      <GradientStop Color="#DADAE3" Offset="1" />
+    </LinearGradientBrush>
+    <SolidColorBrush x:Key="Halo.Layer.Video" Color="#6274BB" />
+    <SolidColorBrush x:Key="Halo.Layer.Audio" Color="#399C7F" />
+    <SolidColorBrush x:Key="Halo.Layer.Video.Background" Color="#212339" />
+    <SolidColorBrush x:Key="Halo.Layer.Audio.Background" Color="#142E27" />
+    <SolidColorBrush x:Key="Halo.Layer.Text" Color="#C19A5E" />
+    <SolidColorBrush x:Key="Halo.Layer.Effects" Color="#9B6BD1" />
+    <SolidColorBrush x:Key="Halo.Layer.Captions" Color="#C379A6" />
+    <SolidColorBrush x:Key="Halo.Layer.Overlay" Color="#4F91BD" />
+    <SolidColorBrush x:Key="Halo.Layer.Transitions" Color="#D28A6C" />
+    <FontFamily x:Key="Halo.Font.Interface">Segoe UI</FontFamily>
+    <Duration x:Key="Halo.Motion.Fast">0:0:0.12</Duration>
+    <Duration x:Key="Halo.Motion.Normal">0:0:0.16</Duration>
+    <Style x:Key="Halo.FocusVisual">
+      <Setter Property="Control.Template">
+        <Setter.Value>
+          <ControlTemplate>
+            <Border BorderBrush="{DynamicResource Halo.Focus}" BorderThickness="2" Margin="1" CornerRadius="3" />
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="ToolOptionsScroll" TargetType="ScrollViewer">
+      <Style.Resources>
+        <Style TargetType="ScrollBar">
+          <Style.Triggers>
+            <Trigger Property="Orientation" Value="Vertical">
+              <Setter Property="Width" Value="14" />
+              <Setter Property="Template">
+                <Setter.Value>
+                  <ControlTemplate TargetType="ScrollBar">
+                    <Grid Background="Transparent">
+                      <Track Name="PART_Track" Orientation="Vertical" IsDirectionReversed="True">
+                        <Track.DecreaseRepeatButton>
+                          <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False">
+                            <RepeatButton.Template>
+                              <ControlTemplate TargetType="RepeatButton">
+                                <Border Background="Transparent" />
+                              </ControlTemplate>
+                            </RepeatButton.Template>
+                          </RepeatButton>
+                        </Track.DecreaseRepeatButton>
+                        <Track.Thumb>
+                          <Thumb Focusable="False" MinHeight="24">
+                            <Thumb.Template>
+                              <ControlTemplate TargetType="Thumb">
+                                <Grid Background="Transparent">
+                                  <Border Name="ScrollGrip" Width="5" Margin="0,2" CornerRadius="2.5" Background="{DynamicResource Muted}" />
+                                </Grid>
+                                <ControlTemplate.Triggers>
+                                  <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="ScrollGrip" Property="Width" Value="8" />
+                                  </Trigger>
+                                  <Trigger Property="IsDragging" Value="True">
+                                    <Setter TargetName="ScrollGrip" Property="Width" Value="8" />
+                                    <Setter TargetName="ScrollGrip" Property="Background" Value="{DynamicResource {x:Static SystemColors.HighlightBrushKey}}" />
+                                  </Trigger>
+                                </ControlTemplate.Triggers>
+                              </ControlTemplate>
+                            </Thumb.Template>
+                          </Thumb>
+                        </Track.Thumb>
+                        <Track.IncreaseRepeatButton>
+                          <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False">
+                            <RepeatButton.Template>
+                              <ControlTemplate TargetType="RepeatButton">
+                                <Border Background="Transparent" />
+                              </ControlTemplate>
+                            </RepeatButton.Template>
+                          </RepeatButton>
+                        </Track.IncreaseRepeatButton>
+                      </Track>
+                    </Grid>
+                  </ControlTemplate>
+                </Setter.Value>
+              </Setter>
+            </Trigger>
+          </Style.Triggers>
+        </Style>
+      </Style.Resources>
+    </Style>
+    <Style x:Key="ToolSection" TargetType="Expander">
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Expander">
+            <StackPanel>
+              <ToggleButton Name="HeaderSite" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" Foreground="{TemplateBinding Foreground}" Background="{TemplateBinding Background}" FontWeight="SemiBold" IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}" Content="{TemplateBinding Header}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Name="SectionHeader" MinHeight="26" Padding="4,1,7,1" CornerRadius="3" Background="{TemplateBinding Background}" BorderBrush="Transparent" BorderThickness="1">
+                      <StackPanel Orientation="Horizontal">
+                        <Path Name="SectionArrow" Width="8" Height="8" Margin="0,0,8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" Data="M2,1 L5,4 L2,7" VerticalAlignment="Center" />
+                        <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+                      </StackPanel>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsChecked" Value="True">
+                        <Setter TargetName="SectionArrow" Property="Data" Value="M0,2 L3.5,5.5 L7,2" />
+                      </Trigger>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="SectionHeader" Property="Background" Value="{DynamicResource Edge}" />
+                      </Trigger>
+                      <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter TargetName="SectionHeader" Property="BorderBrush" Value="{DynamicResource Muted}" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+              </ToggleButton>
+              <ContentPresenter Name="SectionBody" Visibility="Collapsed" Margin="{TemplateBinding Padding}" ContentSource="Content" />
+            </StackPanel>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsExpanded" Value="True">
+                <Setter TargetName="SectionBody" Property="Visibility" Value="Visible" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="WorkspaceDivider" TargetType="Thumb">
+      <Setter Property="Focusable" Value="True" />
+      <Setter Property="IsTabStop" Value="True" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Border}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Thumb">
+            <Border Name="Touch" Background="{TemplateBinding Background}" CornerRadius="3">
+              <Border Name="Grip" Width="38" Height="2" Background="{TemplateBinding Foreground}" CornerRadius="1" HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="Cursor" Value="SizeWE">
+                <Setter TargetName="Grip" Property="Width" Value="2" />
+                <Setter TargetName="Grip" Property="Height" Value="38" />
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Touch" Property="Background" Value="{DynamicResource Halo.Selection}" />
+                <Setter Property="Foreground" Value="{DynamicResource Halo.Accent}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Touch" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+                <Setter TargetName="Touch" Property="BorderThickness" Value="1" />
+                <Setter Property="Foreground" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsDragging" Value="True">
+                <Setter Property="Foreground" Value="{DynamicResource Halo.Accent}" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="InspectorSection" TargetType="Expander" BasedOn="{StaticResource ToolSection}">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Control}" />
+      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+      <Setter Property="Padding" Value="6,5,6,3" />
+      <Setter Property="Margin" Value="0,0,0,7" />
+    </Style>
+    <Style x:Key="InspectorSwitch" TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="CheckBox">
+            <Border x:Name="SwitchRow" MinHeight="26" Background="Transparent" BorderBrush="Transparent" BorderThickness="1" CornerRadius="4" Padding="3,0">
+              <DockPanel>
+                <Border x:Name="SwitchTrack" DockPanel.Dock="Right" Width="32" Height="16" VerticalAlignment="Center" CornerRadius="8" Background="{DynamicResource Halo.Control}" BorderBrush="{DynamicResource Halo.Border}" BorderThickness="1" Margin="8,0,0,0">
+                  <Ellipse x:Name="SwitchThumb" Width="10" Height="10" HorizontalAlignment="Left" Margin="2,0,2,0" Fill="{DynamicResource Halo.Text}" />
+                </Border>
+                <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True" />
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="SwitchTrack" Property="Background" Value="{DynamicResource Halo.Primary}" />
+                <Setter TargetName="SwitchTrack" Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+                <Setter TargetName="SwitchThumb" Property="HorizontalAlignment" Value="Right" />
+              </Trigger>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="SwitchRow" Property="Background" Value="{DynamicResource Halo.Hover}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="SwitchRow" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="SwitchRow" Property="Opacity" Value=".55" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="InspectorSlider" TargetType="Slider">
+      <Setter Property="MinWidth" Value="40" />
+      <Setter Property="Height" Value="23" />
+      <Setter Property="IsMoveToPointEnabled" Value="True" />
+      <Setter Property="FocusVisualStyle" Value="{x:Null}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Slider">
+            <Grid x:Name="SliderArea" Background="Transparent" SnapsToDevicePixels="True">
+              <Border Background="{DynamicResource Halo.Border}" Height="3" CornerRadius="1.5" Margin="6,0" VerticalAlignment="Center" IsHitTestVisible="False" />
+              <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                <Track.DecreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.DecreaseLarge}" Focusable="False">
+                    <RepeatButton.Template>
+                      <ControlTemplate TargetType="RepeatButton">
+                        <Grid Background="Transparent">
+                          <Border Height="3" Background="{DynamicResource Halo.Accent}" CornerRadius="1.5" Margin="6,0,0,0" VerticalAlignment="Center" />
+                        </Grid>
+                      </ControlTemplate>
+                    </RepeatButton.Template>
+                  </RepeatButton>
+                </Track.DecreaseRepeatButton>
+                <Track.Thumb>
+                  <Thumb Width="12" Height="12" VerticalAlignment="Center">
+                    <Thumb.Template>
+                      <ControlTemplate TargetType="Thumb">
+                        <Ellipse x:Name="SliderThumb" Fill="{DynamicResource Halo.Text}" Stroke="{DynamicResource Halo.Background}" StrokeThickness="1" />
+                        <ControlTemplate.Triggers>
+                          <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="SliderThumb" Property="Fill" Value="{DynamicResource Halo.Focus}" />
+                          </Trigger>
+                        </ControlTemplate.Triggers>
+                      </ControlTemplate>
+                    </Thumb.Template>
+                  </Thumb>
+                </Track.Thumb>
+                <Track.IncreaseRepeatButton>
+                  <RepeatButton Command="{x:Static Slider.IncreaseLarge}" Focusable="False">
+                    <RepeatButton.Template>
+                      <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent" />
+                      </ControlTemplate>
+                    </RepeatButton.Template>
+                  </RepeatButton>
+                </Track.IncreaseRepeatButton>
+              </Track>
+              <Border x:Name="SliderFocus" CornerRadius="3" BorderThickness="1" BorderBrush="Transparent" IsHitTestVisible="False" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="SliderFocus" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="SliderArea" Property="Opacity" Value=".60" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="Button">
+      <Setter Property="FontFamily" Value="{DynamicResource Halo.Font.Interface}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Halo.FocusVisual}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Control}" />
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Halo.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="14,7" />
+      <Setter Property="Cursor" Value="Hand" />
+      <Setter Property="FontWeight" Value="Normal" />
+      <Setter Property="ToolTipService.ShowOnDisabled" Value="True" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid>
+              <Border Name="Box" Background="{TemplateBinding Background}" CornerRadius="4" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+              </Border>
+              <Border Name="FocusRing" Margin="2" CornerRadius="5" BorderThickness="1" BorderBrush="Transparent" IsHitTestVisible="False" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="FocusRing" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Box" Property="Opacity" Value=".76" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Opacity" Value=".60" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <DataTemplate x:Key="AssistantSuggestionText">
+      <TextBlock Text="{Binding}" TextWrapping="Wrap" />
+    </DataTemplate>
+    <Style x:Key="MonitorTransportButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Width" Value="31" />
+      <Setter Property="Height" Value="27" />
+      <Setter Property="Padding" Value="1" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+    </Style>
+    <Style x:Key="MonitorSpeedChoice" TargetType="ComboBox">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="MinWidth" Value="59" />
+      <Setter Property="Height" Value="27" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ComboBox">
+            <Grid>
+              <ToggleButton Name="SpeedToggle" Focusable="False" IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                <ToggleButton.Template>
+                  <ControlTemplate TargetType="ToggleButton">
+                    <Border Name="SpeedFrame" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="4">
+                      <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <ControlTemplate.Triggers>
+                      <Trigger Property="IsMouseOver" Value="True">
+                        <Setter TargetName="SpeedFrame" Property="BorderBrush" Value="{DynamicResource Muted}" />
+                      </Trigger>
+                    </ControlTemplate.Triggers>
+                  </ControlTemplate>
+                </ToggleButton.Template>
+                <StackPanel Orientation="Horizontal">
+                  <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}" TextElement.Foreground="{DynamicResource Halo.Text}" />
+                  <Path Stroke="{DynamicResource Muted}" StrokeThickness="1.3" Data="M0,1 L3.5,4.5 L7,1" Width="8" Height="6" Margin="5,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+              </ToggleButton>
+              <Border Name="SpeedFocus" IsHitTestVisible="False" CornerRadius="4" BorderThickness="1" BorderBrush="Transparent" />
+              <Popup Name="PART_Popup" Placement="Top" IsOpen="{TemplateBinding IsDropDownOpen}" Focusable="False" AllowsTransparency="True">
+                <Border Padding="2" MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Background="{DynamicResource Surface}" BorderThickness="1" BorderBrush="{DynamicResource Edge}" CornerRadius="4">
+                  <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained" />
+                  </ScrollViewer>
+                </Border>
+              </Popup>
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                <Setter TargetName="SpeedFocus" Property="BorderBrush" Value="{DynamicResource Muted}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="SpeedToggle" Property="Opacity" Value=".60" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="InspectorChoice" TargetType="ComboBox" BasedOn="{StaticResource MonitorSpeedChoice}">
+      <Setter Property="ItemContainerStyle">
+        <Setter.Value>
+          <Style TargetType="ComboBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+            <Setter Property="Template">
+              <Setter.Value>
+                <ControlTemplate TargetType="ComboBoxItem">
+                  <Border x:Name="ChoiceRow" Padding="7,4" Background="Transparent" CornerRadius="3" BorderBrush="Transparent" BorderThickness="1">
+                    <DockPanel>
+                      <Path x:Name="ChoiceMark" DockPanel.Dock="Left" Data="M0,4 L3,7 L9,0" Width="10" Height="8" Margin="0,0,7,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.4" Visibility="Hidden" VerticalAlignment="Center" />
+                      <ContentPresenter />
+                    </DockPanel>
+                  </Border>
+                  <ControlTemplate.Triggers>
+                    <Trigger Property="IsSelected" Value="True">
+                      <Setter TargetName="ChoiceRow" Property="Background" Value="{DynamicResource Halo.Selection}" />
+                      <Setter TargetName="ChoiceMark" Property="Visibility" Value="Visible" />
+                    </Trigger>
+                    <Trigger Property="IsHighlighted" Value="True">
+                      <Setter TargetName="ChoiceRow" Property="Background" Value="{DynamicResource Halo.Hover}" />
+                      <Setter TargetName="ChoiceRow" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+                    </Trigger>
+                    <Trigger Property="IsEnabled" Value="False">
+                      <Setter TargetName="ChoiceRow" Property="Opacity" Value=".60" />
+                    </Trigger>
+                  </ControlTemplate.Triggers>
+                </ControlTemplate>
+              </Setter.Value>
+            </Setter>
+          </Style>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="WorkspaceTab" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="Padding" Value="9,4" />
+      <Setter Property="Height" Value="30" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Grid Background="Transparent">
+              <Border Name="Box" CornerRadius="3" Padding="{TemplateBinding Padding}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True" />
+              </Border>
+              <Border Name="ActiveLine" Height="2" Margin="7,0,7,0" VerticalAlignment="Bottom" Background="Transparent" />
+            </Grid>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Halo.Hover}" />
+                <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+              </Trigger>
+              <Trigger Property="Tag" Value="Selected">
+                <Setter TargetName="ActiveLine" Property="Background" Value="{DynamicResource Halo.Accent}" />
+                <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+                <Setter Property="FontWeight" Value="SemiBold" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Box" Property="Opacity" Value=".72" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="WorkspaceMenuAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="9,6" />
+      <Setter Property="HorizontalContentAlignment" Value="Left" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Name="Box" Padding="{TemplateBinding Padding}" Background="{TemplateBinding Background}" CornerRadius="4" BorderBrush="Transparent" BorderThickness="1">
+              <DockPanel>
+                <TextBlock Text="{TemplateBinding Tag}" FontFamily="Segoe MDL2 Assets" FontSize="13" Width="25" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" />
+                <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center" RecognizesAccessKey="True" />
+              </DockPanel>
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Halo.Hover}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Halo.Hover}" />
+                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="Box" Property="Opacity" Value=".72" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="Box" Property="Opacity" Value=".52" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style TargetType="TextBlock">
+      <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+    </Style>
+    <Style x:Key="Card" TargetType="Border">
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="CornerRadius" Value="10" />
+    </Style>
+    <Style x:Key="Small" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style x:Key="Tile" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="22,16" />
+      <Setter Property="Background" Value="{DynamicResource Surface}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="Button">
+            <Border Name="TileBox" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="TileBox" Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="TileBox" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsPressed" Value="True">
+                <Setter TargetName="TileBox" Property="Opacity" Value=".78" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="PrimaryAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Primary.Text}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Primary}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Halo.Primary.Border}" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="InspectorReset" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Padding" Value="4,1" />
+      <Setter Property="MinHeight" Value="23" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Control}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Halo.Separator}" />
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+    </Style>
+    <Style x:Key="MixerMuteButton" TargetType="ToggleButton">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ToggleButton">
+            <Border Name="MuteBox" Background="{DynamicResource Halo.Control}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="4" Padding="{TemplateBinding Padding}">
+              <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" />
+            </Border>
+            <ControlTemplate.Triggers>
+              <Trigger Property="IsMouseOver" Value="True">
+                <Setter TargetName="MuteBox" Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+              </Trigger>
+              <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="MuteBox" Property="Background" Value="{DynamicResource Halo.Primary}" />
+              </Trigger>
+              <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter TargetName="MuteBox" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+              </Trigger>
+              <Trigger Property="IsEnabled" Value="False">
+                <Setter TargetName="MuteBox" Property="Opacity" Value=".5" />
+              </Trigger>
+            </ControlTemplate.Triggers>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="MontageMode" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="MinHeight" Value="29" />
+      <Setter Property="Padding" Value="10,3" />
+      <Setter Property="Background" Value="Transparent" />
+      <Setter Property="BorderBrush" Value="Transparent" />
+      <Style.Triggers>
+        <Trigger Property="Tag" Value="Selected">
+          <Setter Property="Background" Value="{DynamicResource Halo.Selection}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+          <Setter Property="FontWeight" Value="SemiBold" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style x:Key="Halo.Heading" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="FontSize" Value="16" />
+      <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+    <Style x:Key="Halo.Caption" TargetType="TextBlock">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text.Secondary}" />
+      <Setter Property="FontSize" Value="12" />
+    </Style>
+    <Style TargetType="Window">
+      <Setter Property="FontFamily" Value="{DynamicResource Halo.Font.Interface}" />
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Background}" />
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Background}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Halo.Border}" />
+      <Setter Property="BorderThickness" Value="1" />
+      <Setter Property="Padding" Value="6,4" />
+      <Setter Property="CaretBrush" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="SelectionBrush" Value="{DynamicResource Halo.Primary}" />
+      <Setter Property="SelectionOpacity" Value=".65" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Halo.FocusVisual}" />
+      <Style.Triggers>
+        <Trigger Property="IsKeyboardFocused" Value="True">
+          <Setter Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+        </Trigger>
+        <Trigger Property="Validation.HasError" Value="True">
+          <Setter Property="BorderBrush" Value="{DynamicResource Halo.Error}" />
+          <Setter Property="BorderThickness" Value="2" />
+        </Trigger>
+        <Trigger Property="IsEnabled" Value="False">
+          <Setter Property="Foreground" Value="{DynamicResource Halo.Text.Disabled}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="ComboBox" BasedOn="{StaticResource InspectorChoice}" />
+    <Style TargetType="ComboBoxItem">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Surface}" />
+      <Style.Triggers>
+        <Trigger Property="IsHighlighted" Value="True">
+          <Setter Property="Background" Value="{DynamicResource Halo.Selection}" />
+        </Trigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="CheckBox">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Halo.FocusVisual}" />
+    </Style>
+    <Style TargetType="RadioButton">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="FocusVisualStyle" Value="{StaticResource Halo.FocusVisual}" />
+    </Style>
+    <Style TargetType="ToolTip">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Surface}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Halo.Border}" />
+      <Setter Property="Padding" Value="8,6" />
+    </Style>
+    <Style TargetType="ProgressBar">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Accent}" />
+      <Setter Property="Background" Value="{DynamicResource Halo.Control}" />
+      <Setter Property="BorderBrush" Value="{DynamicResource Halo.Separator}" />
+    </Style>
+    <Style x:Key="Halo.Status.Attention" TargetType="ContentControl">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Attention}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <DockPanel LastChildFill="True">
+              <Path DockPanel.Dock="Left" Data="M8,1 L15,14 L1,14 Z M8,5 L8,9 M8,11 L8,12" Width="16" Height="16" Margin="0,1,8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.4" Stretch="Uniform" VerticalAlignment="Top" />
+              <StackPanel>
+                <TextBlock Text="Atenção" FontWeight="SemiBold" />
+                <ContentPresenter RecognizesAccessKey="True" />
+              </StackPanel>
+            </DockPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+    <Style x:Key="Halo.Status.Error" TargetType="ContentControl">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Error}" />
+      <Setter Property="Template">
+        <Setter.Value>
+          <ControlTemplate TargetType="ContentControl">
+            <DockPanel LastChildFill="True">
+              <Path DockPanel.Dock="Left" Data="M2,2 L14,14 M14,2 L2,14" Width="16" Height="16" Margin="0,1,8,0" Stroke="{TemplateBinding Foreground}" StrokeThickness="2" Stretch="Uniform" VerticalAlignment="Top" />
+              <StackPanel>
+                <TextBlock Text="Não foi possível concluir" FontWeight="SemiBold" />
+                <ContentPresenter RecognizesAccessKey="True" />
+              </StackPanel>
+            </DockPanel>
+          </ControlTemplate>
+        </Setter.Value>
+      </Setter>
+    </Style>
+  </Window.Resources>
+  <Grid Margin="5,2,5,4">
+    <Grid.RowDefinitions>
+      <RowDefinition Height="41" />
+      <RowDefinition Height="*" />
+    </Grid.RowDefinitions>
+    <DockPanel LastChildFill="False">
+      <StackPanel Orientation="Horizontal" DockPanel.Dock="Left" VerticalAlignment="Center">
+        <Button Name="NavBack" ToolTip="Voltar · Alt + ←" AutomationProperties.Name="Voltar" MinWidth="30" Height="28" Padding="5,0" Margin="0,0,5,0" Visibility="Collapsed">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="←" FontSize="17" VerticalAlignment="Center" />
+            <TextBlock Text="Voltar" Margin="4,0,0,0" VerticalAlignment="Center" Visibility="{Binding Visibility, ElementName=BrandText}" />
+          </StackPanel>
+        </Button>
+        <Border Name="BrandMark" Visibility="{Binding Visibility, ElementName=BrandText}" Background="#381E26" CornerRadius="4" Width="23" Height="23" ToolTip="AMK Video Studio">
+          <Path Stroke="#FF7085" StrokeThickness="2.5" Stretch="Uniform" Width="14" Height="15" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M 0,9 L 0,15 M 5,5 L 5,19 M 10,0 L 10,23 M 15,6 L 15,17 M 20,9 L 20,14" />
+        </Border>
+        <StackPanel Name="BrandText" Margin="6,0,10,0" VerticalAlignment="Center">
+          <TextBlock FontFamily="Segoe UI" FontStyle="Italic" FontWeight="Bold" FontSize="16">
+            <Run Text="HALO " />
+            <Run Text="CUT" Foreground="{DynamicResource Halo.Accent}" />
+          </TextBlock>
+        </StackPanel>
+        <StackPanel Name="PrimaryNav" Orientation="Horizontal" VerticalAlignment="Center">
+          <Button Name="NavHome" Style="{StaticResource WorkspaceTab}" Content="Início" />
+          <Button Name="NavSmart" Style="{StaticResource WorkspaceTab}" Content="Montagem" ToolTip="Abrir o espaço de montagem" AutomationProperties.Name="Montagem" />
+          <Button Name="NavDownload" Style="{StaticResource WorkspaceTab}" Content="Baixar" />
+        </StackPanel>
+      </StackPanel>
+      <StackPanel DockPanel.Dock="Right" VerticalAlignment="Center" Orientation="Horizontal">
+        <Button Name="TopQueue" Content="{Binding Content, ElementName=Queue}" Margin="0,0,5,0" Padding="8,5" AutomationProperties.Name="Abrir fila de vídeos">
+          <Button.Style>
+            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+              <Style.Triggers>
+                <DataTrigger Binding="{Binding IsVisible, ElementName=EditorPage}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+                <DataTrigger Binding="{Binding IsVisible, ElementName=SmartPage}" Value="True">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                </DataTrigger>
+              </Style.Triggers>
+            </Style>
+          </Button.Style>
+        </Button>
+        <StackPanel Name="TopExport" Orientation="Horizontal" Visibility="{Binding Visibility, ElementName=EditorPage}">
+          <Button Name="BuildMontage" FontWeight="SemiBold" Content="Gerar prévia" ToolTip="Gerar a prévia do corte com o áudio original" Padding="8,4">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="1">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <Button Name="HelpPrepare" Tag="Prepare" Content="?" Width="22" Height="22" Padding="0" Margin="1,0,5,0" Visibility="{Binding Visibility, ElementName=BuildMontage}" />
+          <Button Name="Sync" FontWeight="SemiBold" Content="Sincronizar vídeo" Padding="8,4">
+            <Button.Style>
+              <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                <Setter Property="Visibility" Value="Collapsed" />
+                <Style.Triggers>
+                  <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="1">
+                    <Setter Property="Visibility" Value="Visible" />
+                  </DataTrigger>
+                </Style.Triggers>
+              </Style>
+            </Button.Style>
+          </Button>
+          <Button Name="HelpSync" Tag="Sync" Content="?" Width="22" Height="22" Padding="0" Margin="1,0,5,0" Visibility="{Binding Visibility, ElementName=Sync}" />
+          <Button Name="Export" Style="{StaticResource PrimaryAction}" Content="Exportar" Padding="9,4" ToolTip="Escolher qualidade, formato e destino" />
+          <Button Name="HelpExport" Tag="Export" Content="?" Width="22" Height="22" Padding="0" Margin="1,0,5,0" VerticalAlignment="Center" />
+        </StackPanel>
+        <Button Name="Prefs" Padding="5,4" ToolTip="Preferências" AutomationProperties.Name="Preferências">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Text="" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center" />
+            <TextBlock Name="WorkspacePreferencesLabel" Text="Preferências" Margin="5,0,0,0" />
+          </StackPanel>
+        </Button>
+        <Button Name="WorkspaceMenuButton" Padding="6,4" Margin="4,0,0,0" ToolTip="Abrir menu da área de trabalho">
+          <StackPanel Orientation="Horizontal">
+            <TextBlock Name="WorkspaceMenuLabel" Text="Ajuda" />
+            <TextBlock Text="" Margin="5,0,0,0" VerticalAlignment="Center" FontFamily="Segoe MDL2 Assets" FontSize="10" />
+          </StackPanel>
+        </Button>
+        <Button Name="ToggleScreen" Margin="4,0,0,0" Width="29" Height="28" Padding="1" ToolTip="Tela cheia (F11)" AutomationProperties.Name="Tela cheia" />
+      </StackPanel>
+    </DockPanel>
+    <Grid Name="HomePage" Grid.Row="1" Background="{DynamicResource Back}">
+      <Grid.Resources>
+        <Style x:Key="HomeRailButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="HorizontalContentAlignment" Value="Left" />
+          <Setter Property="Padding" Value="14,11" />
+          <Setter Property="Margin" Value="0,3" />
+          <Setter Property="Background" Value="Transparent" />
+          <Setter Property="BorderBrush" Value="Transparent" />
+          <Setter Property="Template">
+            <Setter.Value>
+              <ControlTemplate TargetType="Button">
+                <Border Name="Box" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" CornerRadius="5" Padding="{TemplateBinding Padding}">
+                  <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True" />
+                </Border>
+                <ControlTemplate.Triggers>
+                  <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Box" Property="Background" Value="{DynamicResource Halo.Control}" />
+                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+                  </Trigger>
+                  <Trigger Property="IsKeyboardFocused" Value="True">
+                    <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Halo.Focus}" />
+                  </Trigger>
+                  <Trigger Property="IsEnabled" Value="False">
+                    <Setter TargetName="Box" Property="Opacity" Value=".5" />
+                  </Trigger>
+                </ControlTemplate.Triggers>
+              </ControlTemplate>
+            </Setter.Value>
+          </Setter>
+        </Style>
+        <Style x:Key="HomeVideoButton" TargetType="Button" BasedOn="{StaticResource HomeRailButton}">
+          <Setter Property="Background" Value="{DynamicResource Surface}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+          <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+          <Setter Property="Padding" Value="0" />
+          <Setter Property="Margin" Value="0,0,12,12" />
+        </Style>
+        <Style x:Key="HomeTaskButton" TargetType="Button" BasedOn="{StaticResource HomeRailButton}" />
+        <Style x:Key="HomeActionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="Height" Value="42" />
+          <Setter Property="Padding" Value="16,7" />
+          <Setter Property="FontSize" Value="14" />
+          <Setter Property="VerticalContentAlignment" Value="Center" />
+          <Setter Property="BorderThickness" Value="1" />
+        </Style>
+        <Style x:Key="HomePrimaryAction" TargetType="Button" BasedOn="{StaticResource HomeActionButton}">
+          <Setter Property="Foreground" Value="{DynamicResource Halo.Primary.Text}" />
+          <Setter Property="Background" Value="{DynamicResource Halo.Primary}" />
+          <Setter Property="BorderBrush" Value="{DynamicResource Halo.Primary.Border}" />
+          <Setter Property="FontWeight" Value="SemiBold" />
+        </Style>
+        <Style x:Key="HomeSectionAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+          <Setter Property="MinHeight" Value="28" />
+          <Setter Property="Padding" Value="9,3" />
+          <Setter Property="FontSize" Value="12" />
+          <Setter Property="FontWeight" Value="Normal" />
+          <Setter Property="Background" Value="{DynamicResource Halo.Control}" />
+        </Style>
+        <Style x:Key="HomeHeading" TargetType="TextBlock">
+          <Setter Property="FontSize" Value="19" />
+          <Setter Property="FontWeight" Value="SemiBold" />
+          <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+      </Grid.Resources>
+      <Grid.ColumnDefinitions>
+        <ColumnDefinition Width="Auto" />
+        <ColumnDefinition Width="*" />
+      </Grid.ColumnDefinitions>
+      <Border Name="HomeRail" Width="200" Background="{DynamicResource Back}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,1,0" Padding="8,18">
+        <DockPanel LastChildFill="False">
+          <StackPanel DockPanel.Dock="Top">
+            <Button Name="HomeStart" Style="{StaticResource HomeRailButton}" Background="#4E1222" BorderBrush="{DynamicResource Halo.Accent}" ToolTip="Início" AutomationProperties.Name="Início">
+              <StackPanel Orientation="Horizontal">
+                <Path Width="22" Height="22" Stroke="{DynamicResource Halo.Accent}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,10 L12,1 L23,10 M5,8 L5,23 L10,23 L10,15 L15,15 L15,23 L20,23 L20,8" />
+                <TextBlock Name="HomeStartLabel" Text="Início" Margin="14,0,0,0" FontSize="15" FontWeight="SemiBold" />
+              </StackPanel>
+            </Button>
+            <Button Name="HomeProjects" Style="{StaticResource HomeRailButton}" ToolTip="Projetos salvos" AutomationProperties.Name="Projetos">
+              <StackPanel Orientation="Horizontal">
+                <Path Width="22" Height="22" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,5 L9,5 L12,8 L24,8 L24,23 L1,23 Z" />
+                <TextBlock Name="HomeProjectsLabel" Text="Projetos" Margin="14,0,0,0" FontSize="15" />
+              </StackPanel>
+            </Button>
+            <Button Name="HomePresets" Style="{StaticResource HomeRailButton}" ToolTip="Presets de edição" AutomationProperties.Name="Presets">
+              <StackPanel Orientation="Horizontal">
+                <Path Width="22" Height="22" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,8 L12,2 L23,8 L12,14 Z M1,13 L12,19 L23,13 M1,18 L12,24 L23,18" />
+                <TextBlock Name="HomePresetsLabel" Text="Presets" Margin="14,0,0,0" FontSize="15" />
+              </StackPanel>
+            </Button>
+            <Button Name="HomeDownload" Style="{StaticResource HomeRailButton}" ToolTip="Baixar vídeo ou música" AutomationProperties.Name="Downloads">
+              <StackPanel Orientation="Horizontal">
+                <Path Width="22" Height="22" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M12,1 L12,17 M5,10 L12,17 L19,10 M1,17 L1,24 L23,24 L23,17" />
+                <TextBlock Name="HomeDownloadLabel" Text="Downloads" Margin="14,0,0,0" FontSize="15" />
+              </StackPanel>
+            </Button>
+            <Border Height="1" Background="{DynamicResource Edge}" Margin="8,17,8,12" />
+            <Button Name="HomeAssistant" Style="{StaticResource HomeRailButton}" ToolTip="REAPER · Assistente IA" AutomationProperties.Name="REAPER Assistente IA" Padding="6,8">
+              <StackPanel Orientation="Horizontal">
+                <ContentControl Name="HomeSidebarReaper" Width="38" Height="42" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                <StackPanel Name="HomeAssistantLabel" Margin="9,0,0,0" VerticalAlignment="Center">
+                  <TextBlock Text="REAPER" FontWeight="SemiBold" FontSize="15" />
+                  <TextBlock Text="IA Assistente" Foreground="{DynamicResource Muted}" FontSize="12" />
+                </StackPanel>
+              </StackPanel>
+            </Button>
+          </StackPanel>
+          <Button DockPanel.Dock="Bottom" Name="HomeMore" Style="{StaticResource HomeRailButton}" Content="⋯" FontSize="22" ToolTip="Mais: corte rápido, músicas, biblioteca e ajuda" AutomationProperties.Name="Mais opções" />
+          <StackPanel Visibility="Collapsed">
+            <Button Name="HomeEdit" Content="Corte rápido" />
+            <Button Name="HomeMusic" Content="Biblioteca musical" />
+            <Button Name="HomeOpen" Content="Importar vídeo" />
+          </StackPanel>
+        </DockPanel>
+      </Border>
+      <Grid Grid.Column="1" Name="HomeMainViewport" ClipToBounds="True">
+        <Image Name="HomeBackdrop" Stretch="UniformToFill" HorizontalAlignment="Right" VerticalAlignment="Bottom" IsHitTestVisible="False" Focusable="False" />
+        <ScrollViewer Name="MainHomeScroll" Background="Transparent" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+          <Grid Name="HomeContent" Margin="30,22,24,18">
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="*" />
+              <ColumnDefinition Width="290" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <StackPanel Name="HomeMainColumn" Margin="0,0,22,0">
+              <Border Name="HomeHeroBorder" Margin="0,0,0,19">
+                <Grid Name="HomeHeroGrid" MinHeight="150">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="198" />
+                  </Grid.ColumnDefinitions>
+                  <StackPanel VerticalAlignment="Center">
+                    <StackPanel Orientation="Horizontal">
+                      <Path Width="32" Height="48" Margin="0,0,10,0" Fill="{DynamicResource Halo.Accent}" Stretch="Uniform" Data="M23,0 L3,28 L15,28 L8,49 L34,19 L21,19 Z" />
+                      <Grid Name="HomeHeroBrandLayer" IsHitTestVisible="False">
+                        <TextBlock Name="HomeHeroBrand" FontSize="45" FontStyle="Italic" FontWeight="Bold">
+                          <Run Text="HALO " />
+                          <Run Text="CUT" Foreground="{DynamicResource Halo.Accent}" />
+                        </TextBlock>
+                        <Rectangle Name="HomeHeroBrandRed" Fill="{DynamicResource Halo.Accent}" Opacity="0" Focusable="False">
+                          <Rectangle.OpacityMask>
+                            <VisualBrush Visual="{Binding ElementName=HomeHeroBrand}" Stretch="Fill" />
+                          </Rectangle.OpacityMask>
+                        </Rectangle>
+                        <Rectangle Name="HomeHeroBrandCyan" Fill="#72BBC8" Opacity="0" Focusable="False">
+                          <Rectangle.OpacityMask>
+                            <VisualBrush Visual="{Binding ElementName=HomeHeroBrand}" Stretch="Fill" />
+                          </Rectangle.OpacityMask>
+                        </Rectangle>
+                      </Grid>
+                    </StackPanel>
+                    <TextBlock Name="HomeHeroSlogan" Text="Edição profissional. Controle total." FontSize="17" Foreground="{DynamicResource Muted}" Margin="0,2,0,17" />
+                    <WrapPanel Name="HomeActions">
+                      <Button Name="HomeSmart" Style="{StaticResource HomePrimaryAction}" AutomationProperties.Name="Novo projeto de montagem" MinWidth="166" Margin="0,0,10,6">
+                        <StackPanel Orientation="Horizontal">
+                          <Path Width="13" Height="13" Margin="0,0,10,0" Stroke="{DynamicResource Halo.Primary.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M6.5,0 V13 M0,6.5 H13" />
+                          <TextBlock Text="Novo projeto" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Name="HomeOpenMontage" Style="{StaticResource HomeActionButton}" AutomationProperties.Name="Abrir projeto de montagem" MinWidth="156" Margin="0,0,10,6">
+                        <StackPanel Orientation="Horizontal">
+                          <Path Width="19" Height="19" Margin="0,0,9,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,5 L9,5 L12,8 L24,8 L24,23 L1,23 Z" />
+                          <TextBlock Text="Abrir projeto" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <Button Name="HomeUsePreset" Style="{StaticResource HomeActionButton}" AutomationProperties.Name="Usar preset de edição" MinWidth="150" Margin="0,0,0,6">
+                        <StackPanel Orientation="Horizontal">
+                          <Path Width="19" Height="19" Margin="0,0,9,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,8 L12,2 L23,8 L12,14 Z M1,13 L12,19 L23,13 M1,18 L12,24 L23,18" />
+                          <TextBlock Text="Usar preset" VerticalAlignment="Center" />
+                          <Path Width="8" Height="5" Margin="9,1,0,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.3" Stretch="Uniform" Data="M0,0 L4,4 L8,0" />
+                        </StackPanel>
+                      </Button>
+                    </WrapPanel>
+                  </StackPanel>
+                  <ContentControl Grid.Column="1" Name="HomeReaperArt" Width="180" Height="192" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="REAPER" />
+                </Grid>
+              </Border>
+              <TextBlock Name="HomeActionMessage" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,10" />
+              <Border Name="HomeRecoveryPanel" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="5" Padding="10" Margin="0,0,0,14" Visibility="Collapsed">
+                <WrapPanel>
+                  <TextBlock Text="Há um rascunho recuperável." VerticalAlignment="Center" Margin="0,0,12,0" />
+                  <Button Name="HomeRecovery" Content="Recuperar" />
+                  <Button Name="HomeDismissRecovery" Content="Agora não" Margin="6,0,0,0" />
+                </WrapPanel>
+              </Border>
+              <StackPanel Name="HomeRecentMontages">
+                <DockPanel Margin="0,0,0,13">
+                  <Button Name="HomeAllProjects" DockPanel.Dock="Right" Style="{StaticResource HomeSectionAction}" Content="Ver todos  ›" AutomationProperties.Name="Ver todos os projetos recentes" />
+                  <StackPanel Orientation="Horizontal">
+                    <Path Width="25" Height="25" Margin="0,0,10,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M12,1 A11,11 0 1 1 11.99,1 M9,7 L17,12 L9,17 Z" />
+                    <TextBlock Text="Continuar editando" Style="{StaticResource HomeHeading}" />
+                  </StackPanel>
+                </DockPanel>
+                <ScrollViewer Name="HomeRecentScroll" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled" Focusable="False">
+                  <WrapPanel Name="HomeMontageList" Orientation="Horizontal" AutomationProperties.Name="Continuar editando" />
+                </ScrollViewer>
+                <TextBlock Name="HomeRecentEmpty" Text="Comece um novo projeto ou abra uma edição salva." Foreground="{DynamicResource Muted}" Margin="0,0,0,18" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel Name="HomeSavedSection" Margin="0,6,0,12">
+                <DockPanel Margin="0,0,0,13">
+                  <Button Name="HomeAllSavedProjects" DockPanel.Dock="Right" Style="{StaticResource HomeSectionAction}" Content="Ver todos  ›" AutomationProperties.Name="Ver todos os projetos salvos" />
+                  <StackPanel Orientation="Horizontal">
+                    <Path Width="25" Height="25" Margin="0,0,10,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,5 L9,5 L12,8 L24,8 L24,23 L1,23 Z" />
+                    <TextBlock Text="Seus projetos" Style="{StaticResource HomeHeading}" />
+                  </StackPanel>
+                </DockPanel>
+                <WrapPanel Name="HomeSavedProjects" AutomationProperties.Name="Seus projetos" />
+                <TextBlock Name="HomeSavedEmpty" Text="Seus projetos salvos aparecem aqui." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,14" />
+              </StackPanel>
+              <StackPanel Name="HomeExportSection" Margin="0,6,0,0">
+                <DockPanel Margin="0,0,0,13">
+                  <Button Name="HomeAllExports" DockPanel.Dock="Right" Style="{StaticResource HomeSectionAction}" Content="Ver todos  ›" AutomationProperties.Name="Ver todos os projetos exportados" />
+                  <StackPanel Orientation="Horizontal">
+                    <Path Width="25" Height="25" Margin="0,0,10,0" Stroke="{DynamicResource Halo.Text}" StrokeThickness="1.5" Stretch="Uniform" Data="M1,8 H25 V25 H1 Z M1,8 V1 H25 V8 M5,1 L9,8 M13,1 L17,8 M21,1 L25,8" />
+                    <TextBlock Text="Projetos exportados" Style="{StaticResource HomeHeading}" />
+                  </StackPanel>
+                </DockPanel>
+                <WrapPanel Name="HomeExports" AutomationProperties.Name="Projetos exportados" />
+                <TextBlock Name="HomeExportsEmpty" Text="Suas exportações concluídas aparecem aqui." Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,0,0,14" />
+              </StackPanel>
+              <TextBlock Name="HomeCount" Visibility="Collapsed" Foreground="{DynamicResource Muted}" FontSize="12" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+              <Grid Visibility="Collapsed">
+                <ScrollViewer Name="HomeScroll">
+                  <WrapPanel Name="HomeVideos" />
+                </ScrollViewer>
+                <TextBlock Name="HomeEmpty" />
+              </Grid>
+            </StackPanel>
+            <Border Name="HomeStoragePanel" Grid.Column="1" VerticalAlignment="Top" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="8" Padding="20,17">
+              <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                  <Path Width="28" Height="34" Margin="0,0,12,0" Stroke="{DynamicResource Halo.Accent}" StrokeThickness="1.5" Stretch="Uniform" Data="M2,7 C2,0 26,0 26,7 C26,14 2,14 2,7 L2,29 C2,36 26,36 26,29 L26,7 M2,18 C2,25 26,25 26,18" />
+                  <StackPanel>
+                    <TextBlock Text="Armazenamento" FontSize="18" FontWeight="SemiBold" />
+                    <TextBlock Name="HomeStorageDrive" Text="Consultando unidade…" Foreground="{DynamicResource Muted}" Margin="0,3,0,0" />
+                  </StackPanel>
+                </StackPanel>
+                <Grid Width="236" Height="236" Margin="0,12,0,0">
+                  <ContentControl Name="HomeStorageVisual" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+                  <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" IsHitTestVisible="False">
+                    <TextBlock Name="HomeStoragePercent" Text="—" FontSize="38" FontWeight="SemiBold" HorizontalAlignment="Center" />
+                    <TextBlock Name="HomeStorageUsage" Text="Espaço indisponível" Foreground="{DynamicResource Muted}" FontSize="12" Margin="0,5,0,0" TextAlignment="Center" />
+                  </StackPanel>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </ScrollViewer>
+      </Grid>
+    </Grid>
+    <Grid Grid.Row="1" Name="MontageWorkspace" Visibility="Collapsed">
+      <Grid.RowDefinitions>
+        <RowDefinition Height="Auto" />
+        <RowDefinition Height="*" />
+      </Grid.RowDefinitions>
+      <Grid Grid.Row="1" Name="SmartPage" Visibility="Collapsed">
+        <ContentControl Name="SmartHost" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" />
+      </Grid>
+      <Grid Grid.Row="1" Name="EditorPage" Visibility="Collapsed">
+        <Grid.RowDefinitions>
+          <RowDefinition Height="*" />
+          <RowDefinition Height="Auto" />
+          <RowDefinition Height="240" />
+          <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="{DynamicResource WorkspaceRailWidth}" />
+          <ColumnDefinition Width="*" />
+          <ColumnDefinition Width="{DynamicResource WorkspaceInspectorGap}" />
+          <ColumnDefinition Width="{DynamicResource WorkspaceInspectorWidth}" />
+        </Grid.ColumnDefinitions>
+        <Grid Background="{DynamicResource Surface}" ClipToBounds="True">
+          <Grid.RowDefinitions>
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+          </Grid.RowDefinitions>
+          <TabControl Name="EditTabs" TabStripPlacement="Left" SelectedIndex="0" Background="Transparent" BorderThickness="0" Foreground="{DynamicResource Halo.Text}" AutomationProperties.Name="Ferramentas de edição">
+            <TabControl.Resources>
+              <Style TargetType="TabItem">
+                <Setter Property="Padding" Value="4,9" />
+                <Setter Property="Foreground" Value="{DynamicResource Muted}" />
+                <Setter Property="Cursor" Value="Hand" />
+                <Setter Property="ToolTip" Value="{Binding Header, RelativeSource={RelativeSource Self}}" />
+                <Setter Property="Template">
+                  <Setter.Value>
+                    <ControlTemplate TargetType="TabItem">
+                      <Border Name="TabBorder" Background="Transparent" BorderThickness="1" BorderBrush="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}" Margin="3,2">
+                        <DockPanel VerticalAlignment="Center">
+                          <Path DockPanel.Dock="Left" Width="16" Height="14" Stretch="Uniform" Stroke="{TemplateBinding Foreground}" StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="{Binding Tag, RelativeSource={RelativeSource TemplatedParent}}" />
+                          <ContentPresenter Margin="7,0,0,0" Visibility="{DynamicResource EditorToolLabels}" ContentSource="Header" RecognizesAccessKey="True" VerticalAlignment="Center" />
+                        </DockPanel>
+                      </Border>
+                      <ControlTemplate.Triggers>
+                        <Trigger Property="IsSelected" Value="True">
+                          <Setter TargetName="TabBorder" Property="Background" Value="{DynamicResource Halo.Selection}" />
+                          <Setter Property="Foreground" Value="{DynamicResource Halo.Text}" />
+                          <Setter Property="FontWeight" Value="SemiBold" />
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                          <Setter TargetName="TabBorder" Property="BorderBrush" Value="{DynamicResource Halo.Accent}" />
+                        </Trigger>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                          <Setter TargetName="TabBorder" Property="BorderBrush" Value="White" />
+                        </Trigger>
+                      </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                  </Setter.Value>
+                </Setter>
+              </Style>
+            </TabControl.Resources>
+            <TabControl.Template>
+              <ControlTemplate TargetType="TabControl">
+                <ScrollViewer Style="{StaticResource ToolOptionsScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <StackPanel Margin="3,7,6,7">
+                    <TextBlock Visibility="{DynamicResource EditorToolLabels}" Text="Ferramentas" Style="{StaticResource Small}" Margin="6,0,0,5" />
+                    <TabPanel IsItemsHost="True" KeyboardNavigation.TabIndex="0" />
+                  </StackPanel>
+                </ScrollViewer>
+              </ControlTemplate>
+            </TabControl.Template>
+            <TabItem Name="MontageTab" Header="Recorte" Tag="M1,3 H16 V13 H1 Z M1,6 H16 M5,3 L7,6 M10,3 L12,6" AutomationProperties.Name="Recorte">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                  <Button DockPanel.Dock="Right" Name="HelpMontage" Tag="Montage" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="Recorte" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer Style="{StaticResource ToolOptionsScroll}" Name="MontageInspectorScroll" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <StackPanel>
+                    <Grid>
+                      <Expander Name="VideoTrimInspector" Style="{StaticResource InspectorSection}" Header="Trecho do vídeo" IsExpanded="True">
+                        <StackPanel>
+                          <TextBlock Name="VideoRange" Style="{StaticResource Small}" Text="Sem vídeo" FontFamily="Consolas" TextTrimming="CharacterEllipsis" Margin="2,1,0,4" />
+                          <DockPanel>
+                            <Button DockPanel.Dock="Right" Name="HelpKey" Tag="Key" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                            <CheckBox Name="KeyToggle" Style="{StaticResource InspectorSwitch}" Content="Momento-chave" ToolTip="Preservar este quadro na montagem ou alinhar à música no Beat Sync" />
+                          </DockPanel>
+                        </StackPanel>
+                      </Expander>
+                      <Button Name="HelpTrim" Tag="Trim" Content="?" Width="22" Height="22" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                    </Grid>
+                    <Grid>
+                      <Expander Style="{StaticResource InspectorSection}" Name="FramingPanel" Header="Enquadramento" IsExpanded="False" AutomationProperties.Name="Enquadramento do vídeo">
+                        <StackPanel Name="FrameTools">
+                          <StackPanel.Resources>
+                            <Style TargetType="Slider" BasedOn="{StaticResource InspectorSlider}" />
+                          </StackPanel.Resources>
+                          <TextBlock Text="Proporção" Style="{StaticResource Small}" />
+                          <ComboBox Name="FrameAspect" Style="{StaticResource InspectorChoice}" Margin="0,2,0,5" AutomationProperties.Name="Formato da tela">
+                            <ComboBoxItem Tag="original" Content="Original" />
+                            <ComboBoxItem Tag="16:9" Content="Paisagem · 16:9" />
+                            <ComboBoxItem Tag="9:16" Content="Vertical · 9:16" />
+                            <ComboBoxItem Tag="4:5" Content="Retrato · 4:5" />
+                            <ComboBoxItem Tag="1:1" Content="Quadrado · 1:1" />
+                            <ComboBoxItem Tag="21:9" Content="Ultrawide · 21:9" />
+                          </ComboBox>
+                          <TextBlock Text="Ajuste da imagem" Style="{StaticResource Small}" />
+                          <ComboBox Name="FrameFit" Style="{StaticResource InspectorChoice}" Margin="0,2,0,5" AutomationProperties.Name="Ajuste da imagem">
+                            <ComboBoxItem Tag="fit" Content="Caber na tela" />
+                            <ComboBoxItem Tag="fill" Content="Preencher a tela" />
+                          </ComboBox>
+                          <DockPanel>
+                            <TextBlock Name="FrameZoomValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                            <TextBlock Text="Zoom" />
+                          </DockPanel>
+                          <Slider Name="FrameZoom" Minimum="100" Maximum="300" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,0,0,5" AutomationProperties.Name="Zoom do enquadramento" />
+                          <DockPanel Margin="0,3">
+                            <Button DockPanel.Dock="Right" Name="HelpFramePosition" Tag="FramePosition" Content="?" Width="22" Height="22" Padding="0" />
+                            <TextBlock Text="Posição" FontWeight="SemiBold" VerticalAlignment="Center" />
+                          </DockPanel>
+                          <DockPanel>
+                            <TextBlock Name="FramePanXValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                            <TextBlock Text="Horizontal" />
+                          </DockPanel>
+                          <Slider Name="FramePanX" Minimum="-100" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,0,0,5" AutomationProperties.Name="Horizontal do enquadramento" />
+                          <DockPanel>
+                            <TextBlock Name="FramePanYValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                            <TextBlock Text="Vertical" />
+                          </DockPanel>
+                          <Slider Name="FramePanY" Minimum="-100" Maximum="100" TickFrequency="1" SmallChange="1" LargeChange="10" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" Margin="0,0,0,5" AutomationProperties.Name="Vertical do enquadramento" />
+                          <Button Name="FrameReset" Content="Restaurar" Style="{StaticResource InspectorReset}" HorizontalAlignment="Left" AutomationProperties.Name="Restaurar enquadramento" ToolTip="Restaurar enquadramento" />
+                        </StackPanel>
+                      </Expander>
+                      <Border HorizontalAlignment="Right" VerticalAlignment="Top">
+                        <Button Name="HelpFraming" Tag="Framing" Content="?" Width="22" Height="22" Padding="0" HorizontalAlignment="Right" VerticalAlignment="Top" />
+                      </Border>
+                    </Grid>
+                    <WrapPanel Margin="0,2,0,0">
+                      <Button Name="MontageGrade" Content="Imagem" Margin="0,0,5,3" Padding="7,3" ToolTip="Abrir os ajustes de luz e cor" />
+                      <Button Name="MontageToBeat" Content="Beat Sync" Margin="0,0,0,3" Padding="7,3" ToolTip="Escolher música e sincronizar os cortes" />
+                    </WrapPanel>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+            <TabItem Name="BeatTab" Header="Beat Sync" Tag="M1,6 V10 M5,3 V13 M9,1 V15 M13,4 V12 M17,7 V9" AutomationProperties.Name="Beat Sync">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                  <Button DockPanel.Dock="Right" Name="HelpBeat" Tag="Beat" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="Beat Sync" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <Grid Name="BeatPage">
+                  <ScrollViewer Style="{StaticResource ToolOptionsScroll}" Name="BeatInspectorScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <StackPanel>
+                      <Button Name="Choose" Style="{StaticResource PrimaryAction}" Padding="10,6" HorizontalAlignment="Left" Margin="0,1,0,9" AutomationProperties.Name="{Binding Text, ElementName=BeatAudioActionLabel}">
+                        <StackPanel Orientation="Horizontal">
+                          <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="15" VerticalAlignment="Center" Margin="0,0,7,0" />
+                          <TextBlock Name="BeatAudioActionLabel" Text="Adicionar áudio" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Button>
+                      <StackPanel Name="BeatAudioOptions" Visibility="Collapsed">
+                        <TextBlock Name="SongName" FontWeight="SemiBold" TextWrapping="Wrap" Margin="2,0,2,5" />
+                        <Grid>
+                          <Expander Style="{StaticResource ToolSection}" Name="BeatMusicPanel" Header="Trecho e áudio" Foreground="#F7EFF3" AutomationProperties.Name="Trecho e opções de áudio">
+                            <StackPanel Margin="2,4,2,6">
+                              <TextBlock Name="Range" Text="Trecho de 10 segundos" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,6" />
+                              <WrapPanel>
+                                <Button Name="Listen" Content="▶ Ouvir trecho" Padding="7,4" Margin="0,0,5,4" />
+                                <Button Name="Auto" Content="Trecho automático" Padding="7,4" Margin="0,0,5,4" />
+                                <Button Name="LibraryButton" Padding="7,4" Margin="0,0,0,4" AutomationProperties.Name="Biblioteca de músicas" ToolTip="Biblioteca de músicas">
+                                  <TextBlock Text="" FontFamily="Segoe MDL2 Assets" />
+                                </Button>
+                              </WrapPanel>
+                            </StackPanel>
+                          </Expander>
+                          <Border HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Name="HelpMusic" Tag="Music" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Top" />
+                          </Border>
+                        </Grid>
+                        <Grid>
+                          <Expander Style="{StaticResource ToolSection}" Name="BeatModePanel" Header="Sincronização" Foreground="#F7EFF3" AutomationProperties.Name="Modo de sincronização">
+                            <StackPanel Margin="2,6,2,8">
+                              <ComboBox Name="BeatMode" Padding="6,3" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" AutomationProperties.Name="Modo de sincronização atual">
+                                <ComboBoxItem Content="Suave" />
+                                <ComboBoxItem Content="Inteligente" />
+                                <ComboBoxItem Content="Intenso" />
+                              </ComboBox>
+                              <TextBlock Name="BeatModeHint" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                            </StackPanel>
+                          </Expander>
+                          <Border HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Name="HelpMode" Tag="Mode" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Top" />
+                          </Border>
+                        </Grid>
+                        <Button Name="BeatToMontage" Content="Voltar ao recorte" HorizontalAlignment="Left" Padding="10,4" Margin="0,5,0,0" />
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                </Grid>
+              </DockPanel>
+            </TabItem>
+            <TabItem Name="PresetsTab" Header="Presets" Tag="M1,3 H6 M10,3 H17 M6,1 V5 H10 V1 Z M1,11 H10 M14,11 H17 M10,9 V13 H14 V9 Z" AutomationProperties.Name="Presets de edição">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                  <Button DockPanel.Dock="Right" Name="HelpPresets" Tag="Presets" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="Presets" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <Grid Name="PresetPage">
+                  <Grid.Resources>
+                    <Style TargetType="ComboBox" BasedOn="{StaticResource InspectorChoice}" />
+                    <Style TargetType="Slider" BasedOn="{StaticResource InspectorSlider}" />
+                    <Style TargetType="ListBoxItem">
+                      <Setter Property="Padding" Value="7,5" />
+                      <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                      <Setter Property="Foreground" Value="#F9F6F7" />
+                      <Setter Property="Template">
+                        <Setter.Value>
+                          <ControlTemplate TargetType="ListBoxItem">
+                            <Border Name="Row" CornerRadius="4" Padding="{TemplateBinding Padding}" Background="Transparent" BorderBrush="Transparent" BorderThickness="1">
+                              <ContentPresenter />
+                            </Border>
+                            <ControlTemplate.Triggers>
+                              <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="#76616E" />
+                              </Trigger>
+                              <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Halo.Selection}" />
+                              </Trigger>
+                              <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Row" Property="BorderBrush" Value="White" />
+                              </Trigger>
+                            </ControlTemplate.Triggers>
+                          </ControlTemplate>
+                        </Setter.Value>
+                      </Setter>
+                    </Style>
+                  </Grid.Resources>
+                  <Grid.RowDefinitions>
+                    <RowDefinition Height="*" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                  </Grid.RowDefinitions>
+                  <ScrollViewer Style="{StaticResource ToolOptionsScroll}" Name="PresetInspectorScroll" Focusable="False" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                      <StackPanel Name="PresetBrowser">
+                        <Grid>
+                          <Expander Style="{StaticResource InspectorSection}" Header="Presets salvos" IsExpanded="True">
+                            <Grid>
+                              <ListBox Name="PresetList" MinHeight="27" MaxHeight="116" Background="#1B1A21" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch" AutomationProperties.Name="Presets salvos" />
+                              <TextBlock Name="PresetEmpty" Text="Nenhum preset salvo" Style="{StaticResource Small}" IsHitTestVisible="False" Margin="6,4" />
+                            </Grid>
+                          </Expander>
+                          <Button Name="PresetNew" Content="+ Novo" Style="{StaticResource PrimaryAction}" HorizontalAlignment="Right" VerticalAlignment="Top" Padding="6,2" Margin="0,1,3,0" AutomationProperties.Name="Novo preset com os ajustes em uso" ToolTip="Criar preset com os ajustes em uso" />
+                        </Grid>
+                      </StackPanel>
+                      <TextBlock Name="PresetHeading" TextTrimming="CharacterEllipsis" FontSize="14" FontWeight="SemiBold" Margin="1,2,1,4" />
+                      <StackPanel Name="PresetDetails" Visibility="Collapsed">
+                        <TextBlock Name="PresetSummary" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="1,0,1,6" />
+                        <WrapPanel>
+                          <Button Name="PresetApply" Style="{StaticResource PrimaryAction}" Content="Aplicar" Padding="6,3" Margin="0,0,4,5" />
+                          <Button Name="PresetEdit" Content="Editar" Padding="6,3" Margin="0,0,4,5" AutomationProperties.Name="Editar preset" />
+                          <Button Name="PresetDelete" Content="Excluir" Padding="6,3" Margin="0,0,0,5" AutomationProperties.Name="Excluir preset" />
+                        </WrapPanel>
+                      </StackPanel>
+                      <StackPanel Name="PresetDeletePrompt" Visibility="Collapsed" Margin="0,5,0,0">
+                        <TextBlock Name="PresetDeleteQuestion" TextWrapping="Wrap" FontWeight="SemiBold" Margin="0,0,0,9" />
+                        <WrapPanel>
+                          <Button Name="PresetCancelDelete" Content="Manter preset" Margin="0,0,6,4" />
+                          <Button Name="PresetConfirmDelete" Content="Confirmar exclusão" Background="#792A38" Margin="0,0,0,4" />
+                        </WrapPanel>
+                      </StackPanel>
+                      <Grid>
+                        <Expander Style="{StaticResource InspectorSection}" Name="PresetCurrentPanel" Header="Ajustes em uso" IsExpanded="False">
+                          <TextBlock Name="PresetActive" Style="{StaticResource Small}" TextWrapping="Wrap" AutomationProperties.Name="Ajustes em uso" />
+                        </Expander>
+                        <Button Name="PresetReset" Visibility="{Binding Visibility, ElementName=PresetCurrentPanel}" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,1,3,0" Width="24" Style="{StaticResource InspectorReset}" AutomationProperties.Name="Restaurar ajustes padrão" ToolTip="Restaurar luz, cor, sincronização e áudio">
+                          <TextBlock Text="" FontFamily="Segoe MDL2 Assets" FontSize="11" />
+                        </Button>
+                      </Grid>
+                      <StackPanel Name="PresetForm" Visibility="Collapsed">
+                        <TextBlock Text="Nome" Style="{StaticResource Small}" Margin="0,0,0,3" />
+                        <TextBox Name="PresetName" MaxLength="80" AutomationProperties.Name="Nome do preset" Padding="7,5" Background="#141418" Foreground="White" CaretBrush="White" BorderBrush="{DynamicResource Edge}" />
+                        <Expander Style="{StaticResource InspectorSection}" Name="PresetVisualPanel" Header="Luz e cor" IsExpanded="False" Margin="0,8,0,5" AutomationProperties.Name="Luz e cor do preset">
+                          <UniformGrid Name="PresetPhotoControls" Columns="1" />
+                        </Expander>
+                        <Expander Style="{StaticResource InspectorSection}" Name="PresetSyncPanel" Header="Sincronização" IsExpanded="False" AutomationProperties.Name="Sincronização do preset">
+                          <ComboBox Name="PresetMode" Margin="1,5,1,0" AutomationProperties.Name="Modo de sincronização">
+                            <ComboBoxItem Content="Suave" />
+                            <ComboBoxItem Content="Inteligente" />
+                            <ComboBoxItem Content="Intenso" />
+                          </ComboBox>
+                        </Expander>
+                        <Grid>
+                          <Expander Style="{StaticResource InspectorSection}" Name="PresetAudioPanel" Header="Áudio" IsExpanded="False" AutomationProperties.Name="Áudio do preset">
+                            <StackPanel Margin="1,2,1,0">
+                              <DockPanel>
+                                <TextBlock Name="PresetVolumeValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                <TextBlock Text="Volume do áudio" />
+                              </DockPanel>
+                              <Slider Name="PresetVolume" Minimum="0" Maximum="100" SmallChange="1" LargeChange="10" TickFrequency="1" IsSnapToTickEnabled="True" AutomationProperties.Name="Volume do áudio em porcentagem" />
+                              <StackPanel Margin="0,8,0,0">
+                                <StackPanel>
+                                  <DockPanel>
+                                    <TextBlock Name="PresetFadeInValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                    <TextBlock Text="Entrada do áudio" />
+                                  </DockPanel>
+                                  <Slider Name="PresetFadeIn" Minimum="0" Maximum="2000" SmallChange="50" LargeChange="250" TickFrequency="50" IsSnapToTickEnabled="True" AutomationProperties.Name="Entrada gradual do áudio em milissegundos" />
+                                </StackPanel>
+                                <StackPanel Margin="0,6,0,0">
+                                  <DockPanel>
+                                    <TextBlock Name="PresetFadeOutValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                    <TextBlock Text="Saída do áudio" />
+                                  </DockPanel>
+                                  <Slider Name="PresetFadeOut" Minimum="0" Maximum="2000" SmallChange="50" LargeChange="250" TickFrequency="50" IsSnapToTickEnabled="True" AutomationProperties.Name="Saída gradual do áudio em milissegundos" />
+                                </StackPanel>
+                              </StackPanel>
+                            </StackPanel>
+                          </Expander>
+                          <Border HorizontalAlignment="Right" VerticalAlignment="Top">
+                            <Button Name="HelpAudio" Tag="Audio" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Top" />
+                          </Border>
+                        </Grid>
+                      </StackPanel>
+                    </StackPanel>
+                  </ScrollViewer>
+                  <WrapPanel Name="PresetFormActions" Grid.Row="1" Visibility="Collapsed" Margin="0,8,0,0">
+                    <Button Name="PresetSave" FontWeight="SemiBold" Content="Salvar preset" Padding="7,4" Background="{DynamicResource Halo.Primary}" BorderBrush="#C74458" Margin="0,0,5,0" />
+                    <Button Name="PresetCancel" Content="Cancelar" Padding="7,4" />
+                    <Button Name="HelpPresetSave" Tag="PresetSave" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                  </WrapPanel>
+                  <TextBlock Grid.Row="2" Name="PresetMessage" AutomationProperties.LiveSetting="Polite" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,0" />
+                </Grid>
+              </DockPanel>
+            </TabItem>
+            <TabItem Name="AdjustTab" Header="Imagem" Tag="M8,1 A6,6 0 1 0 8,13 A6,6 0 1 0 8,1 M8,1 V13" AutomationProperties.Name="Ajustes de imagem">
+              <DockPanel>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,9">
+                  <Button DockPanel.Dock="Right" Name="HelpAdjust" Tag="Adjust" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                  <TextBlock Text="Imagem" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer Style="{StaticResource ToolOptionsScroll}" Name="AdjustPage" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <StackPanel>
+                    <Expander Style="{StaticResource InspectorSection}" Name="SpecificAdjustments" Header="Luz e cor" IsExpanded="True" AutomationProperties.Name="Luz e cor">
+                      <StackPanel>
+                        <UniformGrid Name="GradeControls" Columns="1" />
+                        <WrapPanel Margin="0,5,0,1">
+                          <Button Name="GradeReset" Content="Zerar ajustes" Style="{StaticResource InspectorReset}" Margin="0,0,5,0" ToolTip="Restaurar valores neutros de luz e cor" />
+                          <Button Name="GradeToMontage" Content="Recorte" Padding="6,2" ToolTip="Voltar ao recorte" />
+                        </WrapPanel>
+                        <TextBlock Name="GradeMessage" AutomationProperties.LiveSetting="Polite" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,4,0,0" Visibility="Collapsed" />
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+            <TabItem Name="EffectsTab" Header="Efeitos" Tag="M2,13 L11,4 L14,7 L5,16 Z M9,6 L12,9 M3,1 V5 M1,3 H5 M15,1 V4 M13.5,2.5 H16.5" AutomationProperties.Name="Efeitos">
+              <DockPanel TextElement.FontWeight="Normal">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                  <Button DockPanel.Dock="Right" Name="HelpEffects" Tag="Effects" Content="?" Width="22" Height="22" Padding="0" />
+                  <TextBlock Text="Efeitos" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" />
+                </DockPanel>
+                <ScrollViewer Name="EffectsInspectorScroll" Style="{StaticResource ToolOptionsScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <StackPanel>
+                    <Expander Name="CameraFocusEffect" Style="{StaticResource InspectorSection}" AutomationProperties.Name="Foco de câmera" AutomationProperties.HelpText="Ajuste o foco e o desfoque do vídeo.">
+                      <Expander.Header>
+                        <StackPanel Orientation="Horizontal">
+                          <Path Width="16" Height="16" Margin="0,0,7,0" VerticalAlignment="Center" Stretch="Uniform" Stroke="#E89BA9" StrokeThickness="1.35" Data="M1,6 V1 H6 M10,1 H15 V6 M15,10 V15 H10 M6,15 H1 V10 M6,8 A2,2 0 1 0 10,8 A2,2 0 1 0 6,8" />
+                          <TextBlock Text="Foco de câmera" VerticalAlignment="Center" />
+                        </StackPanel>
+                      </Expander.Header>
+                      <StackPanel Name="FocusPanel">
+                        <StackPanel.Resources>
+                          <Style TargetType="Slider" BasedOn="{StaticResource InspectorSlider}">
+                            <Setter Property="Minimum" Value="0" />
+                            <Setter Property="Maximum" Value="100" />
+                            <Setter Property="SmallChange" Value="1" />
+                            <Setter Property="LargeChange" Value="10" />
+                            <Setter Property="Margin" Value="0,0,0,3" />
+                          </Style>
+                          <Style TargetType="ComboBox" BasedOn="{StaticResource InspectorChoice}">
+                            <Setter Property="Margin" Value="0,1,0,4" />
+                          </Style>
+                          <Style TargetType="TextBox">
+                            <Setter Property="Background" Value="#131419" />
+                            <Setter Property="Foreground" Value="#F5F1F2" />
+                            <Setter Property="CaretBrush" Value="White" />
+                            <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+                          </Style>
+                          <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                            <Setter Property="Padding" Value="6,3" />
+                            <Setter Property="Margin" Value="0,1,3,3" />
+                          </Style>
+                        </StackPanel.Resources>
+                        <CheckBox Name="FocusEnabled" Style="{StaticResource InspectorSwitch}" Content="Usar foco" Margin="0,0,0,4" ToolTip="Ativar ou desativar o foco neste vídeo" AutomationProperties.Name="Ativar foco de câmera" />
+                        <WrapPanel Margin="0,0,0,4">
+                          <Button Name="FocusManualButton" Content="Manual" />
+                          <Button Name="FocusAssistantButton" Content="Assistente IA" AutomationProperties.Name="Assistente IA de foco" />
+                        </WrapPanel>
+                        <TextBlock Name="FocusStatus" Style="{StaticResource Small}" TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,5" />
+                        <StackPanel Name="FocusManualPanel">
+                          <DockPanel>
+                            <TextBlock Name="FocusDistanceValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                            <TextBlock Text="Distância de foco" FontWeight="SemiBold" />
+                          </DockPanel>
+                          <Slider Name="FocusDistance" AutomationProperties.Name="Distância de foco" ToolTip="Transfira a nitidez entre o alvo (35%) e o fundo (92%)" />
+                          <WrapPanel>
+                            <Button Name="FocusPickManual" Content="Apontar no vídeo" ToolTip="Clique no quadro para posicionar o foco manual" />
+                          </WrapPanel>
+                          <Button Name="FocusRecoverGap" Content="Reativar foco neste trecho" HorizontalAlignment="Left" Visibility="Collapsed" ToolTip="Retomar o ajuste manual neste intervalo em que o assistente perdeu o alvo" />
+                          <Expander Name="FocusLensOptions" Style="{StaticResource InspectorSection}" Header="Lente e posição" Margin="0,4,0,5">
+                            <StackPanel Margin="1,4,1,4">
+                              <DockPanel>
+                                <TextBlock Name="FocusRadiusValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                <TextBlock Text="Área de foco" />
+                              </DockPanel>
+                              <Slider Name="FocusRadius" AutomationProperties.Name="Tamanho da área de foco" />
+                              <DockPanel>
+                                <TextBlock Name="FocusStrengthValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                <TextBlock Text="Intensidade do desfoque" />
+                              </DockPanel>
+                              <Slider Name="FocusStrength" AutomationProperties.Name="Intensidade do desfoque" />
+                              <DockPanel>
+                                <TextBlock Name="FocusFeatherValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                <TextBlock Text="Suavidade da borda" />
+                              </DockPanel>
+                              <Slider Name="FocusFeather" AutomationProperties.Name="Suavidade da borda" />
+                              <DockPanel>
+                                <TextBlock Name="FocusXValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                <TextBlock Text="Posição horizontal" />
+                              </DockPanel>
+                              <Slider Name="FocusX" AutomationProperties.Name="Posição horizontal do foco" />
+                              <DockPanel>
+                                <TextBlock Name="FocusYValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                <TextBlock Text="Posição vertical" />
+                              </DockPanel>
+                              <Slider Name="FocusY" AutomationProperties.Name="Posição vertical do foco" />
+                            </StackPanel>
+                          </Expander>
+                          <Grid Margin="0,4,0,0">
+                            <Expander Name="FocusKeysPanel" Style="{StaticResource InspectorSection}" Header="Keyframes">
+                              <StackPanel Margin="1,5,1,4">
+                                <TextBlock Name="FocusKeySummary" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,0,0,3" />
+                                <WrapPanel>
+                                  <Button Name="FocusPrevKey" Content="◂" ToolTip="Keyframe anterior" AutomationProperties.Name="Keyframe anterior" />
+                                  <Button Name="FocusAddKey" Content="◆ Marcar" ToolTip="Marcar os ajustes no quadro atual" AutomationProperties.Name="Adicionar keyframe no cursor" />
+                                  <Button Name="FocusNextKey" Content="▸" ToolTip="Próximo keyframe" AutomationProperties.Name="Próximo keyframe" />
+                                  <Button Name="FocusDeleteKey" Content="Excluir" ToolTip="Remover o keyframe no cursor" />
+                                </WrapPanel>
+                                <DockPanel Margin="0,4,0,2">
+                                  <Button Name="FocusGraphMode" DockPanel.Dock="Right" Content="Curva de valor ⇄" Padding="5,2" ToolTip="Alternar entre o gráfico de valor e o gráfico de velocidade" AutomationProperties.Name="Alternar gráfico de valor ou velocidade" />
+                                  <TextBlock Text="Gráfico" Style="{StaticResource Small}" VerticalAlignment="Center" />
+                                </DockPanel>
+                                <ComboBox Name="FocusProperty" SelectedIndex="0" AutomationProperties.Name="Propriedade no gráfico">
+                                  <ComboBoxItem Content="Distância de foco" />
+                                  <ComboBoxItem Content="Intensidade do desfoque" />
+                                  <ComboBoxItem Content="Suavidade da borda" />
+                                  <ComboBoxItem Content="Posição horizontal" />
+                                  <ComboBoxItem Content="Posição vertical" />
+                                  <ComboBoxItem Content="Área de foco" />
+                                </ComboBox>
+                                <Border Name="FocusGraphHost" Background="#131419" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="3" Height="100" Margin="0,1,0,3" ClipToBounds="True" />
+                                <TextBlock Name="FocusGraphTimes" Style="{StaticResource Small}" Margin="0,0,0,4" />
+                                <Expander Name="FocusCurveOptions" Style="{StaticResource InspectorSection}" Header="Tempo e interpolação">
+                                  <StackPanel Name="FocusKeyOptions" Margin="1,5,1,4">
+                                    <DockPanel>
+                                      <TextBlock Text="Tempo (s)" VerticalAlignment="Center" DockPanel.Dock="Left" Margin="0,0,5,0" />
+                                      <Button Name="FocusMoveKey" DockPanel.Dock="Right" Content="Mover" />
+                                      <TextBox Name="FocusKeyTime" MaxLength="16" Padding="4,2" ToolTip="Tempo do keyframe em segundos" AutomationProperties.Name="Tempo do keyframe em segundos" />
+                                    </DockPanel>
+                                    <TextBlock Text="Entrada" Style="{StaticResource Small}" />
+                                    <ComboBox Name="FocusCurveIn" AutomationProperties.Name="Interpolação de entrada" />
+                                    <TextBlock Text="Saída" Style="{StaticResource Small}" />
+                                    <ComboBox Name="FocusCurveOut" AutomationProperties.Name="Interpolação de saída" />
+                                    <WrapPanel>
+                                      <Button Name="FocusEaseIn" Content="Suavizar entrada" />
+                                      <Button Name="FocusEaseOut" Content="Suavizar saída" />
+                                      <Button Name="FocusEaseBoth" Content="Ambas" ToolTip="Suavizar entrada e saída deste keyframe" AutomationProperties.Name="Suavizar entrada e saída" />
+                                    </WrapPanel>
+                                    <StackPanel Name="FocusInHandles">
+                                      <DockPanel>
+                                        <TextBlock Name="FocusInAmountValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                        <TextBlock Text="Influência de entrada" />
+                                      </DockPanel>
+                                      <Slider Name="FocusInAmount" Minimum="1" Maximum="99" AutomationProperties.Name="Influência de entrada" />
+                                      <DockPanel>
+                                        <TextBlock Name="FocusInSlopeValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                        <TextBlock Text="Inclinação de entrada" />
+                                      </DockPanel>
+                                      <Slider Name="FocusInSlope" Minimum="-300" Maximum="300" SmallChange="5" AutomationProperties.Name="Inclinação de entrada" />
+                                    </StackPanel>
+                                    <StackPanel Name="FocusOutHandles">
+                                      <DockPanel>
+                                        <TextBlock Name="FocusOutAmountValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                        <TextBlock Text="Influência de saída" />
+                                      </DockPanel>
+                                      <Slider Name="FocusOutAmount" Minimum="1" Maximum="99" AutomationProperties.Name="Influência de saída" />
+                                      <DockPanel>
+                                        <TextBlock Name="FocusOutSlopeValue" DockPanel.Dock="Right" Style="{StaticResource Small}" />
+                                        <TextBlock Text="Inclinação de saída" />
+                                      </DockPanel>
+                                      <Slider Name="FocusOutSlope" Minimum="-300" Maximum="300" SmallChange="5" AutomationProperties.Name="Inclinação de saída" />
+                                    </StackPanel>
+                                  </StackPanel>
+                                </Expander>
+                              </StackPanel>
+                            </Expander>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top">
+                              <Button Name="HelpFocusKeys" Tag="FocusKeys" Content="?" />
+                            </Border>
+                          </Grid>
+                        </StackPanel>
+                        <StackPanel Name="FocusAutomaticPanel" Visibility="Collapsed">
+                          <StackPanel Orientation="Horizontal" Margin="0,0,0,5">
+                            <ContentControl Name="FocusAssistantReaperMark" Width="24" Height="28" Margin="0,0,7,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="REAPER" />
+                            <TextBlock Text="REAPER · Foco assistido" FontWeight="SemiBold" FontSize="12" VerticalAlignment="Center" />
+                          </StackPanel>
+                          <WrapPanel>
+                            <Button Name="FocusDetect" Content="Encontrar foco" FontWeight="SemiBold" ToolTip="Analisar os detalhes da imagem no trecho selecionado" />
+                          </WrapPanel>
+                          <TextBlock Text="Alvo do foco" FontWeight="SemiBold" Margin="0,4,0,3" />
+                          <TextBox Name="FocusInstruction" ToolTip="Exemplo: siga a peça vermelha à esquerda" MaxLength="220" Padding="6,4" TextWrapping="Wrap" AutomationProperties.Name="Descreva o alvo do foco" />
+                          <WrapPanel Margin="0,4,0,0">
+                            <Button Name="FocusFollow" Content="Seguir indicação" />
+                            <Button Name="FocusPickTrack" Content="Apontar no vídeo" />
+                            <Button Name="FocusSpeak" Content="Falar" AutomationProperties.Name="Ditar o alvo do foco" />
+                          </WrapPanel>
+                          <StackPanel Name="FocusTrackingStatus" Visibility="Collapsed" Margin="0,6,0,3">
+                            <ProgressBar Name="FocusProgress" Height="4" Minimum="0" Maximum="1" AutomationProperties.Name="Progresso do rastreamento" />
+                            <Button Name="FocusCancel" Content="Cancelar análise" HorizontalAlignment="Left" Margin="0,4,0,0" />
+                          </StackPanel>
+                        </StackPanel>
+                        <Button Name="FocusCancelPick" Content="Cancelar seleção" HorizontalAlignment="Left" Visibility="Collapsed" />
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+            <TabItem Name="AssistantTab" Header="Assistente" Tag="M2,2 H15 V11 H8 L4,15 V11 H2 Z M5,5 H12 M5,8 H10" AutomationProperties.Name="REAPER · Assistente IA">
+              <DockPanel TextElement.FontWeight="Normal">
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                  <Button DockPanel.Dock="Right" Name="HelpAssistant" Tag="Assistant" Content="?" Width="22" Height="22" Padding="0" />
+                  <Button DockPanel.Dock="Right" Name="AssistantTutorial" Content="Tutorial" Padding="5,2" Margin="2,0,4,0" AutomationProperties.Name="Tutorial do Assistente IA" />
+                  <ContentControl DockPanel.Dock="Left" Name="AssistantReaperMark" Width="44" Height="46" Margin="0,0,8,0" HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch" AutomationProperties.Name="REAPER" />
+                  <TextBlock Text="REAPER" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" ToolTip="REAPER · Assistente IA" />
+                </DockPanel>
+                <Button DockPanel.Dock="Bottom" Name="AssistantReport" Content="Reclame Aqui" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="6,3" FontWeight="Normal" ToolTip="Escrever uma sugestão ou salvar um relato no computador" />
+                <ScrollViewer Name="AssistantScroll" Style="{StaticResource ToolOptionsScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                  <StackPanel Margin="0,0,2,3">
+                    <TextBlock Text="Sua pergunta" FontWeight="SemiBold" Margin="0,0,0,4" />
+                    <Grid>
+                      <TextBox Name="AssistantQuestion" MaxLength="320" AcceptsReturn="False" Padding="7,5" TextWrapping="Wrap" Background="{DynamicResource Back}" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" CaretBrush="White" BorderBrush="{DynamicResource Edge}" AutomationProperties.Name="Sua pergunta para o REAPER" ToolTip="Escreva a pergunta e pressione Enter." />
+                      <TextBlock Text="Ex.: a exportação avançou?" Margin="8,5" TextWrapping="Wrap" IsHitTestVisible="False">
+                        <TextBlock.Style>
+                          <Style TargetType="TextBlock" BasedOn="{StaticResource Small}">
+                            <Setter Property="Visibility" Value="Collapsed" />
+                            <Style.Triggers>
+                              <DataTrigger Binding="{Binding Text, ElementName=AssistantQuestion}" Value="">
+                                <Setter Property="Visibility" Value="Visible" />
+                              </DataTrigger>
+                            </Style.Triggers>
+                          </Style>
+                        </TextBlock.Style>
+                      </TextBlock>
+                    </Grid>
+                    <Button Name="AssistantAsk" Style="{StaticResource PrimaryAction}" Content="Perguntar" Padding="10,4" HorizontalAlignment="Left" Margin="0,6,0,4" IsEnabled="False" />
+                    <Expander Name="AssistantTopics" Style="{StaticResource ToolSection}" Header="Perguntas sugeridas" IsExpanded="False" Foreground="#EEE9EB">
+                      <StackPanel Name="AssistantSuggestions" Margin="1,3,0,2" />
+                    </Expander>
+                    <TextBlock Name="AssistantFeedback" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" TextWrapping="Wrap" Style="{StaticResource Small}" Margin="0,6,0,0" />
+                    <StackPanel Name="AssistantAnswerPanel" Visibility="Collapsed" Margin="0,8,0,0">
+                      <Border BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="0,8,0,0">
+                        <TextBlock Name="AssistantTitle" FontWeight="SemiBold" FontSize="15" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" />
+                      </Border>
+                      <TextBlock Name="AssistantFacts" Margin="0,4,0,0" TextWrapping="Wrap" />
+                      <StackPanel Name="AssistantHypothesisGroup" Margin="0,8,0,0">
+                        <TextBlock Text="Possível causa" FontWeight="SemiBold" />
+                        <TextBlock Name="AssistantHypothesis" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      </StackPanel>
+                      <StackPanel Name="AssistantGuidanceGroup" Margin="0,8,0,0">
+                        <TextBlock Text="Orientação" FontWeight="SemiBold" />
+                        <TextBlock Name="AssistantGuidance" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      </StackPanel>
+                      <StackPanel Name="AssistantSourceGroup" Margin="0,8,0,2">
+                        <TextBlock Name="AssistantSourceLabel" Text="Fonte" Style="{StaticResource Small}" FontWeight="SemiBold" />
+                        <TextBlock Name="AssistantSource" Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,2,0,0" />
+                      </StackPanel>
+                      <TextBlock Name="AssistantReportHint" Visibility="Collapsed" Text="Se a dúvida continuar, abra o Reclame Aqui para registrar o que aconteceu." Style="{StaticResource Small}" TextWrapping="Wrap" Margin="0,5,0,0" />
+                    </StackPanel>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+            <TabItem Name="CaptionsTab" Header="Legendas" Tag="M1,2 H17 V13 H1 Z M4,7 H8 M10,7 H14 M4,10 H14" ToolTip="Legendas automáticas e manuais" AutomationProperties.Name="Legendas">
+              <DockPanel>
+                <DockPanel.Resources>
+                  <Style TargetType="TextBox">
+                    <Setter Property="Background" Value="{DynamicResource Back}" />
+                    <Setter Property="BorderBrush" Value="{DynamicResource Edge}" />
+                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}" />
+                    <Setter Property="CaretBrush" Value="{DynamicResource Muted}" />
+                    <Style.Triggers>
+                      <Trigger Property="IsKeyboardFocused" Value="True">
+                        <Setter Property="BorderBrush" Value="#E990A5" />
+                      </Trigger>
+                    </Style.Triggers>
+                  </Style>
+                </DockPanel.Resources>
+                <DockPanel DockPanel.Dock="Top" Margin="0,0,0,5">
+                  <Button DockPanel.Dock="Right" Name="HelpCaptions" Content="?" Width="22" Height="22" Padding="0" />
+                  <TextBlock Text="Legendas" FontSize="17" FontWeight="SemiBold" />
+                </DockPanel>
+                <ScrollViewer Name="CaptionsInspectorScroll" Style="{StaticResource ToolOptionsScroll}" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto" Focusable="False">
+                  <StackPanel Margin="0,0,3,4">
+                    <WrapPanel>
+                      <Button Name="CaptionGenerate" Style="{StaticResource PrimaryAction}" Content="Automática" Margin="0,0,5,4" AutomationProperties.Name="Gerar legenda automática" ToolTip="Transcrever a fala do trecho selecionado no vídeo original" />
+                      <Button Name="CaptionNew" Content="+ Manual" AutomationProperties.Name="Adicionar legenda manual" Margin="0,0,5,4" />
+                      <Button Name="CaptionCancel" Content="Cancelar" Visibility="Collapsed" Margin="0,0,0,4" />
+                    </WrapPanel>
+                    <Expander Header="Idioma da fala" Style="{StaticResource ToolSection}" Foreground="#E0DCE1" Margin="0,1,0,5">
+                      <ComboBox Name="CaptionLanguage" SelectedIndex="0" AutomationProperties.Name="Idioma da fala no vídeo" Style="{StaticResource MonitorSpeedChoice}">
+                        <ComboBoxItem Content="Português" Tag="pt" />
+                        <ComboBoxItem Content="Detectar idioma" Tag="auto" />
+                        <ComboBoxItem Content="Inglês" Tag="en" />
+                        <ComboBoxItem Content="Espanhol" Tag="es" />
+                      </ComboBox>
+                    </Expander>
+                    <StackPanel Name="CaptionInstallPanel" Visibility="Collapsed" Margin="0,2,0,6">
+                      <TextBlock Text="O motor de voz está incompleto nesta pasta. Copie a pasta motor da sua versão portátil ou baixe os componentes aqui. A transcrição funciona offline." TextWrapping="Wrap" Style="{StaticResource Small}" />
+                      <WrapPanel Margin="0,5,0,0">
+                        <Button Name="CaptionInstall" Content="Baixar e gerar" Margin="0,0,5,0" />
+                        <Button Name="CaptionLater" Content="Agora não" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <TextBlock Name="CaptionStatus" TextWrapping="Wrap" Style="{StaticResource Small}" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,6" />
+                    <Button Name="CaptionAddVideo" Content="＋ Abrir vídeo" ToolTip="Escolher um vídeo do computador" AutomationProperties.Name="Abrir vídeo para legendar" Visibility="Collapsed" HorizontalAlignment="Left" Padding="7,4" Margin="0,0,0,5" />
+                    <ComboBox Name="CaptionList" Padding="4,3" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" AutomationProperties.Name="Legendas do vídeo" ToolTip="Selecionar uma legenda e localizar sua fala no vídeo" />
+                    <StackPanel Name="CaptionEntry" Margin="0,7,0,5" Visibility="Collapsed">
+                      <TextBox Name="CaptionWords" MaxLength="400" AcceptsReturn="True" TextWrapping="Wrap" MinHeight="40" MaxHeight="84" VerticalScrollBarVisibility="Auto" Padding="5,3" AutomationProperties.Name="Texto da legenda" ToolTip="Ctrl + Enter salva o texto e os tempos" />
+                      <Grid Margin="0,4">
+                        <Grid.ColumnDefinitions>
+                          <ColumnDefinition />
+                          <ColumnDefinition Width="6" />
+                          <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <StackPanel>
+                          <TextBlock Text="Início (s)" Style="{StaticResource Small}" />
+                          <TextBox Name="CaptionFrom" AutomationProperties.Name="Início da legenda em segundos" Padding="4,2" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                          <TextBlock Text="Fim (s)" Style="{StaticResource Small}" />
+                          <TextBox Name="CaptionUntil" AutomationProperties.Name="Fim da legenda em segundos" Padding="4,2" />
+                        </StackPanel>
+                      </Grid>
+                      <WrapPanel>
+                        <Button Name="CaptionSave" Content="Salvar texto e tempo" Padding="7,3" Margin="0,0,4,3" />
+                        <Button Name="CaptionRemove" Content="Excluir" Padding="7,3" Margin="0,0,4,3" AutomationProperties.Name="Excluir legenda selecionada" />
+                        <Button Name="CaptionDiscard" Content="Cancelar" Padding="7,3" Visibility="Collapsed" />
+                      </WrapPanel>
+                    </StackPanel>
+                    <Expander Name="CaptionAppearance" Header="Aparência e posição" Style="{StaticResource ToolSection}" IsExpanded="True" Foreground="#F7EFF3" Margin="0,4,0,0">
+                      <StackPanel Margin="1,4,1,3">
+                        <TextBlock Text="Aplicar a" Style="{StaticResource Small}" />
+                        <ComboBox Name="CaptionScope" SelectedIndex="0" Padding="4,3" Margin="0,2,0,4" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" AutomationProperties.Name="Aplicar estilo e posição a">
+                          <ComboBoxItem Content="Legenda selecionada" />
+                          <ComboBoxItem Content="Todas deste vídeo" />
+                        </ComboBox>
+                        <TextBlock Text="Fonte" Style="{StaticResource Small}" />
+                        <ComboBox Name="CaptionFont" Padding="4,3" Margin="0,2,0,4" AutomationProperties.Name="Fonte da legenda" Foreground="{DynamicResource {x:Static SystemColors.WindowTextBrushKey}}" />
+                        <DockPanel>
+                          <TextBlock DockPanel.Dock="Right" Name="CaptionSizeValue" Style="{StaticResource Small}" />
+                          <TextBlock Text="Tamanho" Style="{StaticResource Small}" />
+                        </DockPanel>
+                        <Slider Name="CaptionSize" Minimum="2" Maximum="12" SmallChange=".25" LargeChange="1" AutomationProperties.Name="Tamanho da legenda em porcentagem da altura" />
+                        <TextBlock Text="Posição" Style="{StaticResource Small}" Margin="0,3,0,0" />
+                        <UniformGrid Columns="3" Margin="0,2,0,3">
+                          <Button Name="CaptionTop" Content="Acima" Padding="3,3" Margin="0,0,3,0" />
+                          <Button Name="CaptionMiddle" Content="Centro" Padding="3,3" Margin="0,0,3,0" />
+                          <Button Name="CaptionBottom" Content="Abaixo" Padding="3,3" />
+                        </UniformGrid>
+                        <TextBlock Text="Arraste a legenda no monitor. Para um ajuste fino, dê foco ao texto no monitor e use as setas." TextWrapping="Wrap" Style="{StaticResource Small}" />
+                      </StackPanel>
+                    </Expander>
+                  </StackPanel>
+                </ScrollViewer>
+              </DockPanel>
+            </TabItem>
+          </TabControl>
+          <StackPanel Grid.Row="1" Margin="5,0,10,7">
+            <DockPanel Margin="0,0,0,0">
+              <Button Name="HelpImport" Tag="Import" Content="?" Width="22" Height="22" Padding="0" DockPanel.Dock="{DynamicResource EditorHelpDock}" HorizontalAlignment="Center" Margin="2,2,0,0" />
+              <Button Name="Add" Content="Abrir" ToolTip="Abrir vídeos" AutomationProperties.Name="Abrir vídeos" Padding="3,5" />
+            </DockPanel>
+            <DockPanel Margin="0,7,0,0">
+              <Button Name="HelpQueue" Tag="Queue" Content="?" Width="22" Height="22" Padding="0" DockPanel.Dock="{DynamicResource EditorHelpDock}" HorizontalAlignment="Center" Margin="2,2,0,0" />
+              <Button Name="Queue" Content="Fila (0)" Padding="2,5" ToolTip="Abrir fila de vídeos" AutomationProperties.Name="Abrir fila de vídeos" AutomationProperties.ItemStatus="{Binding Content, RelativeSource={RelativeSource Self}}">
+                <Button.ContentTemplate>
+                  <DataTemplate>
+                    <StackPanel Orientation="Horizontal">
+                      <Path Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" Data="M0,3 H11 M0,7 H11 M0,11 H11" VerticalAlignment="Center" />
+                      <TextBlock Text="{Binding}" Visibility="{DynamicResource EditorToolLabels}" Margin="4,0,0,0" />
+                    </StackPanel>
+                  </DataTemplate>
+                </Button.ContentTemplate>
+              </Button>
+            </DockPanel>
+          </StackPanel>
+        </Grid>
+        <Border Name="WorkspaceMonitor" Grid.Column="1" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" ClipToBounds="True">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+              <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <DockPanel Margin="8,7">
+              <Button DockPanel.Dock="Right" Name="HelpMonitor" Tag="Monitor" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+              <TextBlock Name="DurationTag" Text="10,00 s" DockPanel.Dock="Right" Style="{StaticResource Small}" VerticalAlignment="Center" />
+              <StackPanel Orientation="Horizontal">
+                <Button Name="ViewOriginal" Content="Origem" Padding="8,3" AutomationProperties.Name="Ver vídeo de origem">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Visibility, ElementName=MonitorOriginal}" Value="Visible">
+                          <Setter Property="Background" Value="{DynamicResource Halo.Selection}" />
+                          <Setter Property="BorderBrush" Value="#AE687B" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
+                <Button Name="ViewResult" Content="Resultado" Padding="8,3" Margin="4,0" AutomationProperties.Name="Ver resultado da edição">
+                  <Button.Style>
+                    <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding Visibility, ElementName=MonitorResult}" Value="Visible">
+                          <Setter Property="Background" Value="{DynamicResource Halo.Selection}" />
+                          <Setter Property="BorderBrush" Value="#AE687B" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </Button.Style>
+                </Button>
+                <Button Name="MonitorFraming" Content="Enquadrar" Padding="6,3" Margin="2,0,0,0" AutomationProperties.Name="Enquadrar o vídeo no monitor" />
+              </StackPanel>
+            </DockPanel>
+            <Grid Name="VideoViewport" Grid.Row="1" Background="#0A0A0C" ClipToBounds="True" AutomationProperties.Name="Monitor de vídeo">
+              <Grid Name="FrameCanvas" ClipToBounds="True" Background="Black" HorizontalAlignment="Center" VerticalAlignment="Center" UseLayoutRounding="False">
+                <Grid Name="MonitorOriginal">
+                  <Grid Name="DropArea" AllowDrop="True">
+                    <Canvas ClipToBounds="True">
+                      <Grid Name="FrameSourceLayer">
+                        <Image Name="PosterA" Stretch="Fill" />
+                        <MediaElement Name="Original" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Fill" ScrubbingEnabled="True" />
+                        <Image Name="LiveImage" Stretch="Fill" IsHitTestVisible="False" Visibility="Collapsed" AutomationProperties.Name="Amostra dos ajustes de imagem" />
+                        <Canvas Name="FocusReticleLayer" IsHitTestVisible="False" Visibility="Collapsed" ClipToBounds="True">
+                          <Grid Name="FocusReticle" Width="20" Height="20" AutomationProperties.Name="Ponto de foco">
+                            <Ellipse Stroke="#A0000000" StrokeThickness="3" Margin="2" />
+                            <Ellipse Stroke="#FFFFF0D4" StrokeThickness="1" Margin="2" />
+                            <Ellipse Fill="#FFF9D49C" Width="3" Height="3" />
+                          </Grid>
+                        </Canvas>
+                      </Grid>
+                    </Canvas>
+                    <StackPanel Name="EmptyA" VerticalAlignment="Center" HorizontalAlignment="Center">
+                      <TextBlock Text="" FontFamily="Segoe MDL2 Assets" Foreground="#B9B4BF" FontSize="27" HorizontalAlignment="Center" />
+                      <TextBlock Text="Arraste seus vídeos aqui" FontWeight="SemiBold" TextAlignment="Center" Margin="4,10,4,2" />
+                      <TextBlock Text="ou clique em Abrir" Style="{StaticResource Small}" HorizontalAlignment="Center" />
+                    </StackPanel>
+                  </Grid>
+                  <Border Name="CaptionOverlayHost" ClipToBounds="True" IsHitTestVisible="False" AutomationProperties.Name="Legendas na prévia" />
+                </Grid>
+                <Grid Name="MonitorResult" Visibility="Collapsed">
+                  <Image Name="PosterB" Stretch="Fill" />
+                  <MediaElement Name="Result" LoadedBehavior="Manual" UnloadedBehavior="Close" Stretch="Fill" ScrubbingEnabled="True" />
+                  <StackPanel Name="EmptyB" VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="" FontFamily="Segoe MDL2 Assets" Foreground="#B9B4BF" FontSize="26" HorizontalAlignment="Center" />
+                    <TextBlock Text="Prepare a montagem para conferir o resultado" FontWeight="SemiBold" TextWrapping="Wrap" TextAlignment="Center" Margin="10,10,10,0" />
+                  </StackPanel>
+                </Grid>
+                <Border Name="FrameGesture" Background="Transparent" BorderBrush="#DCA1B0" BorderThickness="1" Focusable="True" Visibility="Collapsed" Cursor="SizeAll" ToolTip="Arraste para posicionar. As setas movem a imagem. Shift aumenta o passo." AutomationProperties.Name="Posicionar imagem no enquadramento" AutomationProperties.HelpText="Use as setas para mover a imagem. Shift aumenta o deslocamento." />
+                <Border Name="FrameOutline" BorderBrush="#5F5C66" BorderThickness="1" IsHitTestVisible="False" Visibility="Collapsed" />
+                <Border Name="FocusPickSurface" Background="Transparent" BorderBrush="#D7B478" BorderThickness="1" Focusable="True" Visibility="Collapsed" Cursor="Cross" AutomationProperties.Name="Selecionar alvo de foco na imagem" AutomationProperties.HelpText="Clique no alvo ou mova o ponto com as setas e confirme com Enter. Esc cancela." />
+              </Grid>
+            </Grid>
+            <Grid Grid.Row="2" Margin="8,3,8,4">
+              <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+              </Grid.RowDefinitions>
+              <DockPanel Margin="0,0,0,3">
+                <TextBlock Name="MonitorTime" DockPanel.Dock="Right" Margin="6,0,0,0" Style="{StaticResource Small}" VerticalAlignment="Center" Text="0:00,000" />
+                <Slider Name="MonitorSeek" Minimum="0" Maximum="10" SmallChange="0.04" LargeChange="1" IsMoveToPointEnabled="True" VerticalAlignment="Center" AutomationProperties.Name="Posição do vídeo no monitor" />
+              </DockPanel>
+              <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                  <ColumnDefinition Width="*" />
+                  <ColumnDefinition Width="Auto" />
+                  <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid Margin="1,0,6,0">
+                  <TextBlock Name="CaptionA" Visibility="{Binding Visibility, ElementName=MonitorOriginal}" VerticalAlignment="Center" Style="{StaticResource Small}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Aguardando vídeo" />
+                  <TextBlock Name="CaptionB" Visibility="{Binding Visibility, ElementName=MonitorResult}" VerticalAlignment="Center" Style="{StaticResource Small}" ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}" Text="Aguardando edição" />
+                </Grid>
+                <StackPanel Grid.Column="1" Orientation="Horizontal" AutomationProperties.Name="Controles de reprodução">
+                  <Button Name="MonitorBack" Style="{StaticResource MonitorTransportButton}" ToolTip="Voltar um segundo" AutomationProperties.Name="Voltar um segundo">
+                    <Path Data="M7,2 L1,7 L7,12 M13,2 L7,7 L13,12" Width="14" Height="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" />
+                  </Button>
+                  <Button Name="MonitorPrevFrame" Style="{StaticResource MonitorTransportButton}" ToolTip="Quadro anterior" AutomationProperties.Name="Quadro anterior">
+                    <Path Data="M3,2 V12 M11,2 L5,7 L11,12 Z" Width="14" Height="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
+                  </Button>
+                  <Grid Name="TransportOriginal" Visibility="{Binding Visibility, ElementName=MonitorOriginal}">
+                    <Button Name="PlayA" Width="36" Height="27" Padding="1" Content="▶" ToolTip="Reproduzir ou pausar o original" AutomationProperties.Name="Reproduzir ou pausar o original" />
+                  </Grid>
+                  <Grid Name="TransportResult" Visibility="{Binding Visibility, ElementName=MonitorResult}">
+                    <Button Name="PlayB" Width="36" Height="27" Padding="1" Content="▶" ToolTip="Reproduzir ou pausar o resultado" AutomationProperties.Name="Reproduzir ou pausar o resultado" />
+                  </Grid>
+                  <Button Name="MonitorNextFrame" Style="{StaticResource MonitorTransportButton}" ToolTip="Próximo quadro" AutomationProperties.Name="Próximo quadro">
+                    <Path Data="M3,2 L9,7 L3,12 Z M11,2 V12" Width="14" Height="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4" StrokeLineJoin="Round" />
+                  </Button>
+                  <Button Name="MonitorForward" Style="{StaticResource MonitorTransportButton}" ToolTip="Avançar um segundo" AutomationProperties.Name="Avançar um segundo">
+                    <Path Data="M1,2 L7,7 L1,12 M7,2 L13,7 L7,12" Width="14" Height="14" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.5" StrokeLineJoin="Round" />
+                  </Button>
+                </StackPanel>
+                <StackPanel Grid.Column="2" HorizontalAlignment="Right" Orientation="Horizontal">
+                  <ComboBox Name="MonitorSpeed" Style="{StaticResource MonitorSpeedChoice}" SelectedIndex="1" ToolTip="Velocidade de reprodução da prévia" AutomationProperties.Name="Velocidade de reprodução da prévia">
+                    <ComboBoxItem Content="0,5×" Tag="0.5" />
+                    <ComboBoxItem Content="1×" Tag="1" />
+                    <ComboBoxItem Content="1,5×" Tag="1.5" />
+                    <ComboBoxItem Content="2×" Tag="2" />
+                  </ComboBox>
+                  <Button Name="HelpPlayback" Tag="Playback" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" VerticalAlignment="Center" />
+                </StackPanel>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Border>
+        <Thumb Name="RailDivider" Grid.Column="0" Panel.ZIndex="2" HorizontalAlignment="Right" Width="8" Cursor="SizeWE" Style="{StaticResource WorkspaceDivider}" ToolTip="Largura das ferramentas · Arraste ou use as setas. Duplo clique restaura." AutomationProperties.Name="Ajustar largura das ferramentas" />
+        <Thumb Name="InspectorDivider" Grid.Column="2" Cursor="SizeWE" Style="{StaticResource WorkspaceDivider}" ToolTip="Largura das configurações · Arraste ou use ← e →. Duplo clique restaura." AutomationProperties.Name="Largura das configurações" AutomationProperties.HelpText="Home restaura a largura inicial." />
+        <Border Name="InspectorPane" Grid.Column="3" Padding="10,6" ClipToBounds="True" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1,1,0,0" AutomationProperties.Name="Configurações da ferramenta">
+          <Grid Name="InspectorToolContent">
+            <ContentPresenter Content="{Binding Items[0].Content, ElementName=EditTabs}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="0">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+            <ContentPresenter Content="{Binding Items[1].Content, ElementName=EditTabs}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="1">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+            <ContentPresenter Content="{Binding Items[2].Content, ElementName=EditTabs}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="2">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+            <ContentPresenter Content="{Binding Items[3].Content, ElementName=EditTabs}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="3">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+            <ContentPresenter Content="{Binding Content, ElementName=EffectsTab}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, ElementName=EffectsTab}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+            <ContentPresenter Content="{Binding Content, ElementName=AssistantTab}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, ElementName=AssistantTab}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+            <ContentPresenter Content="{Binding Content, ElementName=CaptionsTab}">
+              <ContentPresenter.Style>
+                <Style TargetType="ContentPresenter">
+                  <Setter Property="Visibility" Value="Collapsed" />
+                  <Style.Triggers>
+                    <DataTrigger Binding="{Binding IsSelected, ElementName=CaptionsTab}" Value="True">
+                      <Setter Property="Visibility" Value="Visible" />
+                    </DataTrigger>
+                  </Style.Triggers>
+                </Style>
+              </ContentPresenter.Style>
+            </ContentPresenter>
+          </Grid>
+        </Border>
+        <Thumb Name="LayersDivider" Grid.Row="1" Grid.ColumnSpan="4" Height="10" Cursor="SizeNS" Style="{StaticResource WorkspaceDivider}" ToolTip="Altura da linha do tempo · Arraste ou use ↑ e ↓. Duplo clique restaura." AutomationProperties.Name="Altura da linha do tempo" />
+        <Border Name="WorkspaceTimeline" Grid.Row="2" Grid.ColumnSpan="4" Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,1" ClipToBounds="True">
+          <Grid Name="WorkspaceDeck">
+            <Grid.RowDefinitions>
+              <RowDefinition Height="Auto" />
+              <RowDefinition Height="*" />
+            </Grid.RowDefinitions>
+            <Border Name="WorkspaceTrim" Width="{Binding ActualWidth, ElementName=WorkspaceDeck}" MaxWidth="760" HorizontalAlignment="Left" Padding="8,2" VerticalAlignment="Center">
+              <Grid>
+                <StackPanel>
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Setter Property="Visibility" Value="Visible" />
+                      <Style.Triggers>
+                        <DataTrigger Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="1">
+                          <Setter Property="Visibility" Value="Collapsed" />
+                        </DataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <TextBlock Text="Trecho do vídeo" FontWeight="SemiBold" FontSize="12" Margin="1,0" />
+                  <Canvas Name="VideoWave" Height="48" Background="Transparent" ClipToBounds="True" AutomationProperties.Name="Linha do tempo do vídeo original" />
+                </StackPanel>
+                <StackPanel>
+                  <StackPanel.Style>
+                    <Style TargetType="StackPanel">
+                      <Setter Property="Visibility" Value="Collapsed" />
+                      <Style.Triggers>
+                        <MultiDataTrigger>
+                          <MultiDataTrigger.Conditions>
+                            <Condition Binding="{Binding SelectedIndex, ElementName=EditTabs}" Value="1" />
+                            <Condition Binding="{Binding Visibility, ElementName=BeatAudioOptions}" Value="Visible" />
+                          </MultiDataTrigger.Conditions>
+                          <Setter Property="Visibility" Value="Visible" />
+                        </MultiDataTrigger>
+                      </Style.Triggers>
+                    </Style>
+                  </StackPanel.Style>
+                  <TextBlock Text="Trecho do áudio" FontWeight="SemiBold" FontSize="12" Margin="1,0" />
+                  <Canvas Name="Wave" Height="57" Background="Transparent" ClipToBounds="True" AutomationProperties.Name="Linha do tempo da música" />
+                </StackPanel>
+              </Grid>
+            </Border>
+            <Border Name="WorkspaceLayers" Grid.Row="1" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="6,1,6,3">
+              <Grid>
+                <Expander Name="TracksPanel" IsExpanded="False" Header="Camadas" Foreground="{DynamicResource Halo.Text}" AutomationProperties.Name="Trilhas de vídeo e áudio">
+                  <Grid Name="TracksBody" Margin="1,3,1,0">
+                    <Grid.ColumnDefinitions>
+                      <ColumnDefinition Width="73" />
+                      <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                      <RowDefinition Height="Auto" />
+                      <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <Grid Margin="0,0,4,0">
+                      <Grid.RowDefinitions>
+                        <RowDefinition Height="14" />
+                        <RowDefinition Height="*" />
+                        <RowDefinition Height="*" />
+                      </Grid.RowDefinitions>
+                      <TextBlock Text="Tempo" FontSize="10" Foreground="{DynamicResource Muted}" />
+                      <StackPanel Grid.Row="1" VerticalAlignment="Center">
+                        <TextBlock Text="V1 · Vídeo" FontSize="11" FontWeight="SemiBold" />
+                        <TextBlock Name="TrackVideoName" FontSize="10" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                      <StackPanel Grid.Row="2" VerticalAlignment="Center">
+                        <TextBlock Text="A1 · Áudio" FontSize="11" FontWeight="SemiBold" />
+                        <TextBlock Name="TrackAudioName" FontSize="10" LineHeight="10" Foreground="{DynamicResource Muted}" TextTrimming="CharacterEllipsis" />
+                      </StackPanel>
+                    </Grid>
+                    <Canvas Name="TrackSurface" Grid.Column="1" Height="76" ClipToBounds="True" Background="{DynamicResource Halo.Background}" Focusable="True" Cursor="Cross" AutomationProperties.Name="Linha do tempo multifaixas" AutomationProperties.HelpText="Clique para localizar um quadro; use as setas para andar quadro a quadro, mais ou menos para zoom e a roda para percorrer o tempo." />
+                    <ScrollBar Name="TrackScroll" Grid.Row="1" Grid.Column="1" Orientation="Horizontal" Minimum="0" Maximum="0" Height="12" AutomationProperties.Name="Rolagem horizontal das trilhas" />
+                  </Grid>
+                </Expander>
+                <StackPanel Name="TimelineAudioBar" Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="85,0,0,0" Height="24">
+                  <ToggleButton Name="TimelineMixerToggle" Style="{StaticResource MixerMuteButton}" Padding="5,0" Height="22" AutomationProperties.Name="Abrir mixer de áudio" ToolTip="Mixer · volume e silêncio de cada faixa">
+                    <StackPanel Orientation="Horizontal">
+                      <Path Data="M2,1 V5 M2,8 V12 M0,5 H4 V8 H0 Z M8,1 V3 M8,6 V12 M6,3 H10 V6 H6 Z M14,1 V7 M14,10 V12 M12,7 H16 V10 H12 Z" Width="13" Height="12" Stretch="Uniform" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ToggleButton}}" StrokeThickness="1" VerticalAlignment="Center" />
+                      <TextBlock Text="Mixer" FontSize="11" Margin="4,0,0,0" VerticalAlignment="Center" />
+                    </StackPanel>
+                  </ToggleButton>
+                  <TextBlock Text="Volume geral" Margin="7,0,4,0" FontSize="11" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" />
+                  <ToggleButton Name="TimelineMasterMute" Style="{StaticResource MixerMuteButton}" Width="23" Height="22" Padding="1,0" AutomationProperties.AutomationId="MixerMasterMute" AutomationProperties.Name="Silenciar áudio geral" ToolTip="Silenciar toda a edição" />
+                  <Slider Name="TimelineMasterGain" Style="{StaticResource InspectorSlider}" Minimum="0" Maximum="100" Value="100" SmallChange="1" LargeChange="10" TickFrequency="1" Width="66" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" VerticalAlignment="Center" Margin="4,0,0,0" AutomationProperties.AutomationId="MixerMasterGain" AutomationProperties.Name="Volume geral da edição" ToolTip="Volume geral da prévia e da exportação" />
+                  <TextBlock Name="TimelineMasterValue" Text="100%" Margin="4,0,0,0" MinWidth="30" FontSize="11" VerticalAlignment="Center" />
+                </StackPanel>
+                <Popup Name="MixerPopup" Placement="Top" PlacementTarget="{Binding ElementName=TimelineAudioBar}" VerticalOffset="-5" StaysOpen="False" AllowsTransparency="True" PopupAnimation="Slide" IsOpen="{Binding IsChecked, ElementName=TimelineMixerToggle, Mode=TwoWay}">
+                  <Border Name="MixerOverlay" Width="300" MaxHeight="366" Padding="11,8" Background="{DynamicResource Surface}" BorderBrush="#67606E" BorderThickness="1" CornerRadius="7" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="Mixer de áudio">
+                    <DockPanel>
+                      <DockPanel DockPanel.Dock="Top" Margin="0,0,0,7">
+                        <Button Name="MixerClose" DockPanel.Dock="Right" Content="×" Width="23" Height="23" Padding="0" AutomationProperties.Name="Fechar mixer" ToolTip="Fechar mixer (Esc)" />
+                        <TextBlock Text="Mixer de áudio" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" />
+                      </DockPanel>
+                      <ScrollViewer Name="MixerScroll" Style="{StaticResource ToolOptionsScroll}" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                        <StackPanel Name="MixerChannels" />
+                      </ScrollViewer>
+                    </DockPanel>
+                  </Border>
+                </Popup>
+                <StackPanel HorizontalAlignment="Right" VerticalAlignment="Top" Orientation="Horizontal">
+                  <TextBlock Name="TrackTime" FontSize="10" Foreground="{DynamicResource Muted}" VerticalAlignment="Center" Margin="0,0,5,0" AutomationProperties.Name="Tempo exato do cursor nas trilhas" />
+                  <Button Name="TrackZoomOut" Content="−" Width="22" Height="22" Padding="0" ToolTip="Diminuir zoom (−)" AutomationProperties.Name="Diminuir zoom da linha do tempo" />
+                  <Button Name="TrackZoomIn" Content="+" Width="22" Height="22" Padding="0" Margin="2,0,0,0" ToolTip="Aumentar zoom (+)" AutomationProperties.Name="Aumentar zoom da linha do tempo" />
+                  <Button Name="HelpTracks" Tag="Tracks" Content="?" Width="22" Height="22" Padding="0" Margin="3,0,0,0" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </Grid>
+        </Border>
+        <DockPanel Grid.Row="3" Grid.ColumnSpan="4" Margin="3,5,3,0" MinHeight="18">
+          <TextBlock Name="QuickFacts" DockPanel.Dock="Right" Style="{StaticResource Small}" Margin="8,0,0,0" VerticalAlignment="Center" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite" />
+          <ProgressBar Name="Progress" DockPanel.Dock="Right" Width="72" Height="5" Maximum="100" Background="#323239" Foreground="#EE5069" BorderThickness="0" Visibility="Collapsed" />
+          <TextBlock Name="Status" Style="{StaticResource Small}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Text="Adicione um vídeo para começar." />
+        </DockPanel>
+      </Grid>
+    </Grid>
+    <Grid Name="DownloadPage" Grid.Row="1" Visibility="Collapsed" MaxWidth="920" Margin="12,16">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel>
+          <TextBlock Text="Baixar vídeo ou música" FontFamily="Bahnschrift,Segoe UI" FontSize="29" FontWeight="SemiBold" />
+          <Border Style="{StaticResource Card}" Padding="20" Margin="0,15,0,10">
+            <StackPanel>
+              <TextBlock Text="Cole o link do vídeo ou da música" FontSize="17" FontWeight="SemiBold" Margin="0,0,0,8" />
+              <DockPanel>
+                <Button DockPanel.Dock="Right" Name="PasteDownload" Content="Colar link" Margin="7,0,0,0" Padding="14,7" />
+                <TextBox Name="ResearchUrl" AutomationProperties.Name="Link para baixar vídeo ou música" Padding="10,8" Background="{DynamicResource Halo.Background}" Foreground="White" CaretBrush="White" BorderBrush="{DynamicResource Edge}" />
+              </DockPanel>
+              <TextBlock Name="LinkHint" Style="{StaticResource Small}" Margin="0,3,0,5" />
+              <Button Name="InspectLink" Content="Ver formatos disponíveis" Background="{DynamicResource Halo.Primary}" HorizontalAlignment="Left" Padding="16,8" />
+              <StackPanel Name="DownloadOptions" Visibility="Collapsed" Margin="0,8,0,0">
+                <TextBlock Name="DownloadTitle" FontWeight="SemiBold" TextWrapping="Wrap" />
+                <DockPanel Margin="0,5">
+                  <TextBlock Text="Formato e qualidade" DockPanel.Dock="Left" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <ComboBox Name="DownloadFormat" AutomationProperties.Name="Formato e qualidade" MaxDropDownHeight="250" />
+                </DockPanel>
+                <DockPanel Name="SubtitleRow" Margin="0,0,0,5">
+                  <TextBlock Text="Legenda" Margin="0,0,8,0" VerticalAlignment="Center" />
+                  <ComboBox Name="DownloadSub" AutomationProperties.Name="Legenda" />
+                </DockPanel>
+                <Button Name="DownloadSave" Content="Baixar na pasta…" HorizontalAlignment="Left" Background="{DynamicResource Halo.Primary}" />
+              </StackPanel>
+              <DockPanel Name="DownloadProgressRow" Visibility="Collapsed" Margin="0,6,0,0">
+                <Button Name="DownloadCancel" Content="Cancelar" DockPanel.Dock="Right" Padding="8,2" Margin="8,0,0,0" />
+                <ProgressBar Name="DownloadProgress" Height="5" Maximum="100" Foreground="{DynamicResource Halo.Accent}" VerticalAlignment="Center" />
+              </DockPanel>
+              <TextBlock Name="DownloadMessage" Margin="0,4,0,0" TextWrapping="Wrap" />
+              <StackPanel Name="DownloadedOffer" Visibility="Collapsed" Margin="0,4,0,0">
+                <WrapPanel Margin="0,4,0,0">
+                  <Button Name="UseDownloaded" Content="Usar na edição" ToolTip="Abrir Montar clipes com esta mídia" Margin="0,0,6,4" />
+                  <Button Name="BeatDownloaded" Content="Usar no Beat Sync" ToolTip="Analisar esta música para sincronizar com o vídeo" Margin="0,0,6,4" />
+                </WrapPanel>
+              </StackPanel>
+            </StackPanel>
+          </Border>
+        </StackPanel>
+      </ScrollViewer>
+    </Grid>
+    <Canvas Name="GuideLayer" Grid.RowSpan="2" Panel.ZIndex="100" Visibility="Collapsed" ClipToBounds="True" />
+    <Border Name="WorkspaceMenuPanel" Grid.RowSpan="2" Panel.ZIndex="120" Width="244" HorizontalAlignment="Right" VerticalAlignment="Top" Visibility="Collapsed" Margin="0,38,4,0" Padding="5" CornerRadius="7" BorderThickness="1" BorderBrush="#55545E" Background="{DynamicResource Surface}" KeyboardNavigation.TabNavigation="Cycle" AutomationProperties.Name="Comandos da área de trabalho">
+      <StackPanel>
+        <Border Visibility="{Binding Visibility, ElementName=MontageWorkspace}" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,1" Padding="7,4" Margin="0,0,0,4">
+          <StackPanel Orientation="Vertical" KeyboardNavigation.DirectionalNavigation="Cycle" AutomationProperties.Name="Modos da montagem">
+            <Button Name="WorkspaceSequence" Style="{StaticResource MontageMode}" Content="Montar clipes" Margin="0,0,4,0" ToolTip="Organize vários clipes em uma linha do tempo" />
+            <Button Name="NavBeat" Style="{StaticResource MontageMode}" Content="Corte rápido · 10 s" ToolTip="Edite um vídeo de 10 segundos ou use o Beat Sync" />
+          </StackPanel>
+        </Border>
+        <StackPanel Name="EditorMenuActions">
+          <Button Name="HaloFocusMode" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Foco · ampliar monitor" ToolTip="Mais espaço para conferir a imagem. Não altera a edição." />
+          <Button Name="HaloPrecisionMode" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Precisão · ampliar timeline" ToolTip="Mais espaço para cortes e camadas. Não altera a edição." />
+          <Button Name="HaloToggleInspector" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Recolher inspetor" />
+          <Border Height="1" Background="{DynamicResource Edge}" Margin="6,4" />
+          <Button Name="WorkspaceReset" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Restaurar painéis" AutomationProperties.Name="Restaurar disposição dos painéis" />
+          <Button Name="OpenFolder" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Abrir pasta de exportação" />
+          <Border Height="1" Background="{DynamicResource Edge}" Margin="6,4" />
+          <Button Name="EditorTutorialLink" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Tutorial do editor" AutomationProperties.Name="Abrir tutorial do editor" />
+          <Button Name="EditorDiagnostics" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Gerar diagnóstico" ToolTip="Gerar diagnóstico (Ctrl + Shift + D)" AutomationProperties.Name="Gerar diagnóstico" />
+        </StackPanel>
+        <StackPanel Name="HomeMenuActions">
+          <Button Name="TutorialLink" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Tutorial do editor" AutomationProperties.Name="Abrir tutorial do editor" />
+          <Button Name="HomeDiagnostics" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Gerar diagnóstico" ToolTip="Gerar diagnóstico (Ctrl + Shift + D)" AutomationProperties.Name="Gerar diagnóstico" />
+        </StackPanel>
+        <Button Name="WorkspaceHealth" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Autodiagnóstico e desempenho" />
+        <Button Name="WorkspaceAssistant" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Assistente IA" />
+        <Button Name="WorkspaceShortcuts" Style="{StaticResource WorkspaceMenuAction}" Tag="" Content="Atalhos de teclado" ToolTip="Atalhos de teclado (F1)" />
+      </StackPanel>
+    </Border>
+  </Grid>
+</Window>

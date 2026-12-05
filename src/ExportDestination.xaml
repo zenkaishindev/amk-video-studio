@@ -1,0 +1,54 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="20,15,20,16">
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="0,0,0,10">
+    <Button x:Name="TutorialStart" DockPanel.Dock="Right" Content="Tutorial" ToolTip="Como escolher o nome e a pasta" AutomationProperties.Name="Tutorial de exportação" Padding="5,2" VerticalAlignment="Center"/>
+    <TextBlock x:Name="TitleLabel" VerticalAlignment="Center" FontSize="19" FontWeight="SemiBold"/>
+  </DockPanel>
+  <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel>
+      <TextBlock x:Name="ExportSummary" Visibility="Collapsed" Margin="0,0,0,11" TextWrapping="Wrap" Foreground="{DynamicResource Muted}"/>
+      <StackPanel x:Name="OutputOptions" Visibility="Collapsed" Margin="0,0,0,13">
+        <Grid>
+          <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition/><ColumnDefinition Width="0.72*"/></Grid.ColumnDefinitions>
+          <StackPanel Margin="0,0,8,0">
+            <Label Content="_Resolução" Target="{Binding ElementName=OutputResolution}" Padding="0,0,0,4" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <ComboBox x:Name="OutputResolution" Style="{DynamicResource MonitorSpeedChoice}" AutomationProperties.Name="Resolução de saída">
+              <ComboBoxItem Tag="0" Content="Da origem"/><ComboBoxItem Tag="720" Content="HD · 720"/><ComboBoxItem Tag="1080" Content="Full HD · 1080"/>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Column="1" Margin="0,0,8,0">
+            <Label Content="_Quadros por segundo" Target="{Binding ElementName=OutputFps}" Padding="0,0,0,4" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <ComboBox x:Name="OutputFps" Style="{DynamicResource MonitorSpeedChoice}" AutomationProperties.Name="Quadros por segundo da saída">
+              <ComboBoxItem Tag="0" Content="Da origem"/><ComboBoxItem Tag="24" Content="24 fps"/><ComboBoxItem Tag="30" Content="30 fps"/><ComboBoxItem Tag="60" Content="60 fps"/>
+            </ComboBox>
+          </StackPanel>
+          <StackPanel Grid.Column="2">
+            <Label Content="_Formato" Target="{Binding ElementName=OutputFormat}" Padding="0,0,0,4" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+            <ComboBox x:Name="OutputFormat" Style="{DynamicResource MonitorSpeedChoice}" AutomationProperties.Name="Formato de exportação">
+              <ComboBoxItem Tag="mp4" Content="MP4"/><ComboBoxItem Tag="mov" Content="MOV"/><ComboBoxItem Tag="mkv" Content="MKV"/>
+            </ComboBox>
+          </StackPanel>
+        </Grid>
+        <TextBlock x:Name="OutputSummary" Margin="0,7,0,0" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+      </StackPanel>
+      <CheckBox x:Name="OriginalNames" Content="Usar o nome de cada clipe" Margin="0,0,0,9"/>
+      <StackPanel x:Name="NameSettings">
+        <Label x:Name="FileLabel" Target="{Binding ElementName=FileName}" Padding="0,0,0,4" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+        <DockPanel Margin="0,0,0,13"><TextBlock x:Name="Extension" DockPanel.Dock="Right" VerticalAlignment="Center" Margin="6,0,0,0" Foreground="{DynamicResource Muted}"/><TextBox x:Name="FileName" MaxLength="180" Padding="6,4" AutomationProperties.Name="Nome do arquivo"/></DockPanel>
+      </StackPanel>
+      <Label Content="_Pasta de destino" Target="{Binding ElementName=Folder}" Padding="0,0,0,4" Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+      <DockPanel><Button x:Name="Browse" DockPanel.Dock="Right" Padding="8,4" Margin="7,0,0,0" Content="Escolher pasta…"/><TextBox x:Name="Folder" Padding="6,4" AutomationProperties.Name="Pasta de destino"/></DockPanel>
+      <TextBlock x:Name="Destination" TextWrapping="Wrap" FontSize="12" Foreground="{DynamicResource Muted}" Margin="0,9,0,0" AutomationProperties.LiveSetting="Polite"/>
+      <TextBlock x:Name="ErrorText" Visibility="Collapsed" Margin="0,7,0,0" TextWrapping="Wrap" Foreground="#FFB7B7" AutomationProperties.LiveSetting="Polite"/>
+    </StackPanel>
+  </ScrollViewer>
+  <ContentControl Grid.Row="2" x:Name="TutorialHost" Visibility="Collapsed" Focusable="False" Margin="0,4,0,0"/>
+  <DockPanel Grid.Row="3" Margin="0,10,0,0" LastChildFill="False">
+    <Button x:Name="ExportFeedback" DockPanel.Dock="Left" Content="Reclame Aqui"
+            ToolTip="Deixe uma opinião ou relate um problema na exportação" Padding="8,5" Visibility="Collapsed"/>
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+      <Button x:Name="Cancel" Content="Cancelar" IsCancel="True" Padding="10,5" Margin="0,0,6,0"/>
+      <Button x:Name="Confirm" Content="Exportar" IsDefault="True" Background="#A32F46" FontWeight="SemiBold" Padding="13,5"/>
+    </StackPanel>
+  </DockPanel>
+</Grid>

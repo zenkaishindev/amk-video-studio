@@ -1,0 +1,16 @@
+Componentes multimídia desta distribuição
+
+FFmpeg e FFprobe 9.1 essentials, x64, compilação estática de Gyan Doshi. O aplicativo chama os executáveis como processos separados. Os arquivos LICENSE e README.txt desta pasta foram copiados da distribuição original e contêm o texto da GPL v3 e a configuração da compilação.
+
+Pacote exato
+https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.1-essentials_build.7z
+
+SHA-256 do arquivo 7z
+835b9a733445ba7a56a37a26cf7bde84e2f3ce7da2a8ec984276bb2abb1b922c
+
+Código-fonte do FFmpeg indicado pelo distribuidor
+https://github.com/FFmpeg/FFmpeg/commit/74e4393595
+
+Distribuição e informações das bibliotecas incluídas
+https://www.gyan.dev/ffmpeg/builds/
+

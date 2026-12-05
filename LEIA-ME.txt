@@ -1,0 +1,30 @@
+HALO CUT
+Guia rápido 1.11.1.1 para Windows x64
+
+INSTALAR
+
+Abra HALO-CUT-Setup no Windows e clique em Instalar. O setup baixa FFmpeg e yt-dlp das fontes dos mantenedores, com verificação de integridade. Deixe a internet conectada até concluir. O atalho HALO CUT fica no menu Iniciar. Você também pode criar um atalho na Área de Trabalho.
+
+Na primeira abertura, leia o aviso beta, marque o aceite e escolha Continuar para o Editor. O tutorial oferece Montagem, Corte rápido e REAPER. Clique em Pular tutorial se quiser começar direto. Para reabrir, use Tutorial do editor no menu do Início ou o botão Tutorial na bancada de Montagem.
+
+PRIMEIRO VÍDEO
+
+1. No Início, clique em Novo projeto e depois em Importar vídeos.
+2. Na Linha do tempo, arraste o centro de um clipe para reordenar e as bordas para aparar. Clique na régua para posicionar a agulha e use Ctrl+B para dividir. Clique no + entre dois clipes para adicionar uma transição. Ctrl+Z desfaz.
+3. Use Projeto → Gerar prévia e assista no monitor. Projeto → Salvar (Ctrl+S) guarda um arquivo .amksmart para continuar a edição. Mantenha os arquivos de mídia vinculados.
+4. Clique em Exportar no canto superior direito. Confira as opções, escolha o nome e a pasta e confirme a gravação do MP4.
+
+OUTROS CAMINHOS
+
+Corte rápido. Em Início → ⋯ → Corte rápido · vídeo de 10 segundos, abra um vídeo e marque o trecho em Recorte. Use Gerar prévia para conferir a saída com o som original. Em Beat Sync, adicione uma música e use Sincronizar vídeo para alinhar os cortes ao ritmo. Use Exportar para escolher a qualidade e a pasta.
+
+Baixar mídias. Abra Baixar, cole o link de uma mídia que você tem autorização para usar e analise as opções. Escolha vídeo ou áudio, incluindo MP3 ou WAV quando disponíveis. Depois de baixar, use Usar na edição ou Usar no Beat Sync, conforme o tipo da mídia.
+
+Legendas. No Corte rápido, abra Legendas e escolha a geração automática a partir da voz ou adicione uma legenda manualmente. Revise o texto e os tempos antes de exportar. Se o Windows pedir o Visual C++ x64 para gerar legendas, instale o componente oficial da Microsoft e tente novamente.
+https://aka.ms/vs/17/release/vc_redist.x64.exe
+
+REAPER e feedback. No Início, abra REAPER para perguntar sobre os controles e a edição. Use Reclame Aqui para escrever e revisar um relato. Clique em Enviar por e-mail para abrir uma mensagem para zenkaishindev@gmail.com. Revise e envie pelo seu e-mail. Salvar relato guarda uma cópia .txt no computador.
+
+ATUALIZAR E DESINSTALAR
+
+Para atualizar, feche o HALO CUT e execute o setup mais recente na mesma pasta. Em Configurações → Aplicativos, o HALO CUT tem uma opção de desinstalação. Guarde seus arquivos de projeto, mídias e exportações antes de trocar de computador.

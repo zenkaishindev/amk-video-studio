@@ -1,0 +1,63 @@
+<Border xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Background="{DynamicResource Surface}" BorderBrush="{DynamicResource Edge}" BorderThickness="1">
+  <Grid x:Name="Notice" Margin="24,20,24,18" KeyboardNavigation.TabNavigation="Cycle">
+    <Grid.Resources>
+      <Style x:Key="NoticeCheck" TargetType="CheckBox">
+        <Setter Property="Foreground" Value="#F4F1F3"/>
+        <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="CheckBox">
+          <Border x:Name="CheckRow" BorderThickness="1" BorderBrush="Transparent" CornerRadius="4" Background="Transparent" Padding="3,3">
+            <DockPanel>
+              <Border x:Name="CheckMark" DockPanel.Dock="Left" Width="16" Height="16" Background="#25242D" BorderBrush="#827986" BorderThickness="1" CornerRadius="3" VerticalAlignment="Top" Margin="0,1,8,0">
+                <Path x:Name="Tick" Data="M2,5 L5,8 L10,2" Stroke="White" StrokeThickness="1.5" HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+              </Border>
+              <ContentPresenter VerticalAlignment="Center" RecognizesAccessKey="True"/>
+            </DockPanel>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsChecked" Value="True"><Setter TargetName="CheckMark" Property="Background" Value="#A23651"/><Setter TargetName="CheckMark" Property="BorderBrush" Value="#EF91A8"/><Setter TargetName="Tick" Property="Visibility" Value="Visible"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="CheckRow" Property="BorderBrush" Value="White"/></Trigger>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="CheckRow" Property="Background" Value="#312931"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style>
+    </Grid.Resources>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <TextBlock Text="Aviso de Versão em Desenvolvimento (Beta / Experimental)" FontSize="23" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,13" AutomationProperties.HeadingLevel="Level1"/>
+    <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Style="{DynamicResource ToolOptionsScroll}" Padding="0,0,8,0">
+      <StackPanel>
+        <TextBlock TextWrapping="Wrap" Margin="0,0,0,9"><Bold>ZENKAISHIN</Bold> criou o HALO CUT em parceria com <Bold>Inteligência Artificial</Bold> para testar os limites da IA na criação de software e oferecer um editor gratuito e acessível a quem não pode pagar por editores caros.</TextBlock>
+        <TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,12">O programa está em desenvolvimento ativo. Você pode encontrar bugs, instabilidades ou recursos incompletos.</TextBlock>
+        <Border Background="#25242D" BorderBrush="{DynamicResource Edge}" BorderThickness="1" CornerRadius="7" Padding="11,9" Margin="0,0,0,10">
+          <StackPanel>
+            <TextBlock Text="Segurança e transparência" FontWeight="SemiBold" Margin="0,0,0,5"/>
+            <TextBlock TextWrapping="Wrap" Foreground="#DDD6DF" Margin="0,0,0,6">A revisão do código do HALO CUT não identificou rotinas de espionagem ou mineração de criptomoedas. A edição roda localmente com FFmpeg. Um processo do HALO CUT sem janela monitora falhas. Downloads, obtenção de modelos e envio de relatos podem usar a internet.</TextBlock>
+            <TextBlock TextWrapping="Wrap" Foreground="#DDD6DF" Margin="0,0,0,7">Use o PID no Gerenciador de Tarefas. Confira o SHA-256 do executável e verifique o arquivo com o Microsoft Defender.</TextBlock>
+            <TextBlock x:Name="TrustEvidence" Text="Lendo versão, PID e SHA-256 do executável…" TextWrapping="Wrap" FontFamily="Consolas" FontSize="12" Foreground="#F5EBF0" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,5"/>
+            <TextBlock x:Name="TrustScan" TextWrapping="Wrap" Foreground="#BEE6D4" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" Margin="0,0,0,7"/>
+            <Button x:Name="CopyEvidence" Content="Copiar verificação" HorizontalAlignment="Left" Padding="8,3" IsEnabled="False"/>
+            <TextBlock x:Name="NoticeStatus" TextWrapping="Wrap" Foreground="#FFC6D1" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" Margin="0,5,0,0"/>
+          </StackPanel>
+        </Border>
+        <WrapPanel VerticalAlignment="Center" Margin="0,0,0,5">
+          <TextBlock Text="Conte o que podemos melhorar e envie seu relato por e-mail." VerticalAlignment="Center" Margin="0,0,9,4"/>
+          <Button x:Name="Feedback" Content="Reclame Aqui" AutomationProperties.Name="Deixar opinião no Reclame Aqui do AMK" ToolTip="Abre o formulário de feedback do programa" Padding="8,3" Margin="0,0,0,4"/>
+        </WrapPanel>
+      </StackPanel>
+    </ScrollViewer>
+    <Border Grid.Row="2" BorderBrush="{DynamicResource Edge}" BorderThickness="0,1,0,0" Padding="0,8,0,0" Margin="0,8,0,0">
+      <StackPanel>
+        <CheckBox x:Name="AcceptTerms" Style="{StaticResource NoticeCheck}" AutomationProperties.Name="Li e aceito os termos do aviso de desenvolvimento">
+          <TextBlock Text="Li e aceito os termos (estou ciente de que o programa está em desenvolvimento e pode conter bugs ou recursos incompletos)." TextWrapping="Wrap"/>
+        </CheckBox>
+        <CheckBox x:Name="HideNotice" Style="{StaticResource NoticeCheck}" Content="Não mostrar este aviso novamente" Margin="0,2,0,5"/>
+        <TextBlock x:Name="PreferenceError" TextWrapping="Wrap" Foreground="#FFC6D1" AutomationProperties.LiveSetting="Polite" Visibility="Collapsed" Margin="0,0,0,5"/>
+        <DockPanel LastChildFill="True">
+          <Button x:Name="Exit" DockPanel.Dock="Right" Content="Sair" IsCancel="True" Padding="12,6" Margin="8,0,0,0"/>
+          <Button x:Name="Continue" Content="Continuar para o Editor" IsDefault="True" IsEnabled="False" Padding="12,6" Style="{DynamicResource PrimaryAction}"/>
+        </DockPanel>
+      </StackPanel>
+    </Border>
+  </Grid>
+</Border>

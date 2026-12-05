@@ -1,0 +1,345 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Background="{DynamicResource Back}" TextElement.Foreground="{DynamicResource Halo.Text}" AllowDrop="True">
+  <Grid.Resources>
+    <Style x:Key="PanelHeading" TargetType="TextBlock"><Setter Property="FontSize" Value="14"/><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="VerticalAlignment" Value="Center"/></Style>
+    <Style x:Key="ProjectContextMenu" TargetType="ContextMenu">
+      <Setter Property="Background" Value="{DynamicResource Halo.Surface}"/><Setter Property="BorderBrush" Value="{DynamicResource Halo.Border}"/>
+      <Setter Property="BorderThickness" Value="1"/><Setter Property="Padding" Value="4"/><Setter Property="MinWidth" Value="190"/>
+      <Setter Property="StaysOpen" Value="False"/><Setter Property="KeyboardNavigation.DirectionalNavigation" Value="Cycle"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ContextMenu">
+        <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}"
+                Padding="{TemplateBinding Padding}" CornerRadius="5" SnapsToDevicePixels="True">
+          <ItemsPresenter/>
+        </Border>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ProjectMenuSeparator" TargetType="Separator">
+      <Setter Property="Margin" Value="8,3"/><Setter Property="Background" Value="{DynamicResource Halo.Border}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Separator">
+        <Border Background="{TemplateBinding Background}" Height="1" SnapsToDevicePixels="True"/>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ProjectMenuItem" TargetType="MenuItem">
+      <Setter Property="Foreground" Value="{DynamicResource Halo.Text}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="MenuItem">
+        <Border x:Name="MenuRow" Padding="8,5" Background="Transparent" CornerRadius="3" BorderBrush="Transparent" BorderThickness="1">
+          <DockPanel>
+            <TextBlock x:Name="MenuShortcut" DockPanel.Dock="Right" Text="{TemplateBinding InputGestureText}" Margin="16,0,0,0" Foreground="{DynamicResource Halo.Text.Secondary}"/>
+            <ContentPresenter ContentSource="Header" RecognizesAccessKey="True"/>
+          </DockPanel>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="MenuRow" Property="Background" Value="{DynamicResource Halo.Selection}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="MenuRow" Property="BorderBrush" Value="{DynamicResource Halo.Focus}"/></Trigger>
+          <Trigger Property="IsEnabled" Value="False"><Setter TargetName="MenuRow" Property="Opacity" Value=".55"/></Trigger>
+          <Trigger Property="InputGestureText" Value=""><Setter TargetName="MenuShortcut" Property="Visibility" Value="Collapsed"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style x:Key="ModeTab" TargetType="Button">
+      <Setter Property="FocusVisualStyle" Value="{DynamicResource Halo.FocusVisual}"/>
+      <Setter Property="Padding" Value="6,4"/><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0,0,0,2"/><Setter Property="BorderBrush" Value="Transparent"/><Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="Button"><Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Padding="{TemplateBinding Padding}"><ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/></Border></ControlTemplate></Setter.Value></Setter>
+      <Style.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter Property="Background" Value="{DynamicResource Halo.Hover}"/></Trigger><Trigger Property="Tag" Value="Selected"><Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Foreground" Value="{DynamicResource Halo.Text}"/><Setter Property="BorderBrush" Value="{DynamicResource Halo.Accent}"/><Setter Property="Background" Value="{DynamicResource Halo.Selection}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Halo.Focus}"/></Trigger><Trigger Property="IsEnabled" Value="False"><Setter Property="Opacity" Value=".6"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="ValueField" TargetType="TextBox"><Setter Property="CaretBrush" Value="{DynamicResource Halo.Text}"/><Setter Property="SelectionBrush" Value="{DynamicResource Halo.Primary}"/><Setter Property="FocusVisualStyle" Value="{DynamicResource Halo.FocusVisual}"/><Setter Property="Background" Value="{DynamicResource Halo.Background}"/><Setter Property="Foreground" Value="{DynamicResource Halo.Text}"/><Setter Property="BorderBrush" Value="{DynamicResource Halo.Border}"/><Setter Property="Padding" Value="5,3"/><Setter Property="MinWidth" Value="48"/><Setter Property="VerticalContentAlignment" Value="Center"/><Style.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Halo.Focus}"/></Trigger><Trigger Property="Validation.HasError" Value="True"><Setter Property="BorderBrush" Value="{DynamicResource Halo.Error}"/><Setter Property="BorderThickness" Value="2"/></Trigger></Style.Triggers></Style>
+    <Style x:Key="MediaList" TargetType="ListBox"><Setter Property="Background" Value="Transparent"/><Setter Property="BorderThickness" Value="0"/><Setter Property="Foreground" Value="{DynamicResource Halo.Text}"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="ScrollViewer.HorizontalScrollBarVisibility" Value="Disabled"/></Style>
+    <Style x:Key="TimelineItem" TargetType="ListBoxItem">
+      <Setter Property="VerticalContentAlignment" Value="Top"/><Setter Property="Foreground" Value="{DynamicResource Halo.Text}"/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Grid><ContentPresenter VerticalAlignment="Top"/><Border x:Name="Selection" Height="56" VerticalAlignment="Top" Margin="1,1,1,0" BorderThickness="1.5" CornerRadius="4" IsHitTestVisible="False"/></Grid>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Selection" Property="BorderBrush" Value="{DynamicResource Halo.Border}"/></Trigger>
+          <Trigger Property="IsSelected" Value="True"><Setter TargetName="Selection" Property="BorderBrush" Value="{DynamicResource Halo.Focus}"/><Setter TargetName="Selection" Property="BorderThickness" Value="2.5"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Selection" Property="BorderBrush" Value="{DynamicResource Halo.Text}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="ListBoxItem"><Setter Property="Foreground" Value="{DynamicResource Halo.Text}"/><Setter Property="HorizontalContentAlignment" Value="Stretch"/><Setter Property="Padding" Value="1"/><Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem"><Grid><Border x:Name="Row" Background="Transparent" Padding="3" CornerRadius="3" BorderThickness="1" BorderBrush="Transparent"><ContentPresenter/></Border><Border Name="Insertion" Width="3" Background="{DynamicResource Halo.Accent}" HorizontalAlignment="Left" Visibility="Collapsed" IsHitTestVisible="False"/></Grid><ControlTemplate.Triggers><Trigger Property="Tag" Value="Before"><Setter TargetName="Insertion" Property="Visibility" Value="Visible"/></Trigger><Trigger Property="Tag" Value="After"><Setter TargetName="Insertion" Property="Visibility" Value="Visible"/><Setter TargetName="Insertion" Property="HorizontalAlignment" Value="Right"/></Trigger><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Halo.Hover}"/></Trigger><Trigger Property="IsSelected" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource Halo.Selection}"/><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Halo.Accent}"/></Trigger><Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource Halo.Text}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Setter.Value></Setter></Style>
+    <Style TargetType="GridSplitter"><Setter Property="FocusVisualStyle" Value="{DynamicResource Halo.FocusVisual}"/>
+      <Setter Property="ToolTip" Value="Arraste para ajustar. Use Tab e as setas para ajustes precisos."/>
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="GridSplitter">
+        <Grid Background="Transparent"><Border x:Name="Seam" Width="1" Background="{DynamicResource Halo.Separator}" HorizontalAlignment="Center"/>
+          <Border x:Name="Grip" Width="2" Height="28" Background="{DynamicResource Halo.Border}" HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="1"/>
+        </Grid><ControlTemplate.Triggers>
+          <Trigger Property="ResizeDirection" Value="Rows"><Setter TargetName="Seam" Property="Width" Value="Auto"/><Setter TargetName="Seam" Property="Height" Value="1"/><Setter TargetName="Seam" Property="HorizontalAlignment" Value="Stretch"/><Setter TargetName="Seam" Property="VerticalAlignment" Value="Center"/><Setter TargetName="Grip" Property="Width" Value="28"/><Setter TargetName="Grip" Property="Height" Value="2"/></Trigger>
+          <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Background" Value="{DynamicResource Halo.Accent}"/></Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Grip" Property="Background" Value="{DynamicResource Halo.Focus}"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <Grid>
+    <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <DockPanel Margin="9,3,9,5" LastChildFill="True" MinHeight="32">
+    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+      <Button x:Name="SmartFocusMode" Style="{StaticResource ModeTab}" Content="Foco" Padding="7,4" Margin="0,0,3,0" ToolTip="Amplia o monitor e recolhe os painéis. Os ajustes do projeto são preservados." AutomationProperties.Name="Área de trabalho Foco"/>
+      <Button x:Name="SmartPrecisionMode" Style="{StaticResource ModeTab}" Content="Precisão" Padding="7,4" Margin="0,0,6,0" ToolTip="Amplia a linha do tempo e mostra os painéis para editar com precisão." AutomationProperties.Name="Área de trabalho Precisão"/>
+      <Button x:Name="SmartTutorial" Content="?" Width="24" Height="24" Padding="0" Margin="0,0,5,0" ToolTip="Tutorial da montagem" AutomationProperties.Name="Tutorial da montagem"/>
+      <Button x:Name="SmartProjectMenu" Style="{StaticResource ModeTab}" Content="Projeto ▾" Padding="7,4" Margin="0,0,5,0"/>
+      <Button x:Name="SmartPreview" Content="Gerar prévia" Visibility="Collapsed"/>
+      <Button x:Name="SmartExport" Content="Exportar" Style="{DynamicResource PrimaryAction}" Padding="10,5"/>
+    </StackPanel>
+    <Grid Margin="0,0,8,0" VerticalAlignment="Center">
+      <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/></Grid.ColumnDefinitions>
+      <TextBlock Text="HALO FLOW" FontSize="14" FontWeight="SemiBold" FontStyle="Italic" Margin="0,0,12,0" VerticalAlignment="Center"/>
+      <StackPanel Grid.Column="1"><TextBlock x:Name="ProjectTitle" Text="Montagem sem título" FontSize="13" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+        <TextBlock x:Name="ProjectState" Foreground="{DynamicResource Muted}" FontSize="10" AutomationProperties.LiveSetting="Polite" TextTrimming="CharacterEllipsis"/>
+      </StackPanel>
+    </Grid>
+  </DockPanel>
+      <UniformGrid x:Name="MontageClipsHeader" Grid.Row="1" Columns="5" Margin="8,2,8,4" Background="Transparent" AutomationProperties.Name="Ferramentas da montagem">
+        <Button x:Name="MediaTab" Style="{StaticResource ModeTab}" ToolTip="Clipes importados" AutomationProperties.Name="Clipes importados"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8B2;" FontFamily="Segoe MDL2 Assets" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Clipes" VerticalAlignment="Center"/></StackPanel></Button>
+        <Button x:Name="DirectorTab" Style="{StaticResource ModeTab}" ToolTip="Analisar e encontrar cenas" AutomationProperties.Name="Analisar e encontrar cenas"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE8EF;" FontFamily="Segoe MDL2 Assets" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Cenas" VerticalAlignment="Center"/></StackPanel></Button>
+        <Button x:Name="InspectTab" Style="{StaticResource ModeTab}" ToolTip="Ajustar o clipe selecionado" AutomationProperties.Name="Ajustar o clipe selecionado"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Ajustes" VerticalAlignment="Center"/></StackPanel></Button>
+        <Button x:Name="OutputTab" Style="{StaticResource ModeTab}" ToolTip="Configurar o vídeo final e a trilha" AutomationProperties.Name="Configurar o vídeo final e a trilha"><StackPanel Orientation="Horizontal"><TextBlock Text="&#xE74E;" FontFamily="Segoe MDL2 Assets" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Saída" VerticalAlignment="Center"/></StackPanel></Button>
+        <Button x:Name="TransitionsTab" Style="{StaticResource ModeTab}" ToolTip="Adicionar ou ajustar a passagem entre clipes" AutomationProperties.Name="Transições"><StackPanel Orientation="Horizontal"><TextBlock Text="◇" Margin="0,0,5,0" VerticalAlignment="Center"/><TextBlock Text="Transições" VerticalAlignment="Center"/></StackPanel></Button>
+      </UniformGrid>
+  </Grid>
+  <Grid Grid.Row="1" x:Name="WorkArea">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="2*" MinWidth="166"/><ColumnDefinition Width="5"/><ColumnDefinition Width="5*" MinWidth="196"/><ColumnDefinition Width="5"/><ColumnDefinition Width="2.4*" MinWidth="183"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="3*" MinHeight="156"/><RowDefinition Height="5"/><RowDefinition Height="1.55*" MinHeight="195"/></Grid.RowDefinitions>
+    <DockPanel x:Name="ClipsWorkspacePanel" Grid.Row="0" Background="{DynamicResource Surface}">
+
+      <Button x:Name="AddMedia" Content="Importar vídeos" Padding="6,3" DockPanel.Dock="Top" HorizontalAlignment="Left" Margin="8,0,8,5"/>
+      <Grid>
+      <DockPanel x:Name="MediaPanel">
+
+      <Grid>
+        <ListBox x:Name="MediaBin" Style="{StaticResource MediaList}" AutomationProperties.Name="Biblioteca de clipes">
+          <ListBox.ItemTemplate><DataTemplate><Grid ToolTip="{Binding Detail}"><Grid.ColumnDefinitions><ColumnDefinition Width="64"/><ColumnDefinition/></Grid.ColumnDefinitions><Border Width="60" Height="38" Background="{DynamicResource Halo.Monitor}" ClipToBounds="True"><Image Source="{Binding Picture}" Stretch="Uniform"/></Border><StackPanel Grid.Column="1" Margin="5,0,2,0" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Detail}" Foreground="{DynamicResource Muted}" FontSize="11" TextTrimming="CharacterEllipsis"/></StackPanel></Grid></DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <TextBlock x:Name="BinEmpty" Text="Arraste os vídeos para cá" Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+      </Grid>
+      </DockPanel>
+
+      </Grid>
+    </DockPanel>
+    <Grid Grid.Column="2" Background="{DynamicResource Surface}">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <DockPanel Margin="9,5"><ComboBox x:Name="MonitorMode" DockPanel.Dock="Right" MinWidth="142" AutomationProperties.Name="Exibição no monitor"/><TextBlock Text="Monitor" Style="{StaticResource PanelHeading}" TextTrimming="CharacterEllipsis"/></DockPanel>
+      <Grid Grid.Row="1" x:Name="MonitorArea" Background="{DynamicResource Halo.Monitor}" TextElement.Foreground="{DynamicResource Halo.Monitor.Text}" Focusable="True" AutomationProperties.Name="Monitor da montagem">
+        <MediaElement x:Name="SmartPlayer" LoadedBehavior="Manual" UnloadedBehavior="Manual" ScrubbingEnabled="True" Stretch="Uniform"/>
+        <Image x:Name="MonitorPoster" Stretch="Uniform" IsHitTestVisible="False"/>
+        <Border x:Name="PreviewStatePanel" Background="{DynamicResource Halo.Surface}" Padding="6,3" CornerRadius="3" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="7" Visibility="Collapsed" IsHitTestVisible="False">
+          <TextBlock x:Name="PreviewState" Text="Prévia desatualizada" Foreground="{DynamicResource Halo.Attention}" AutomationProperties.LiveSetting="Polite"/>
+        </Border>
+        <TextBlock x:Name="MonitorEmpty" Text="Selecione um clipe para visualizar" Foreground="{DynamicResource Halo.Monitor.Text}" HorizontalAlignment="Center" VerticalAlignment="Center" TextWrapping="Wrap" TextAlignment="Center" Margin="10"/>
+        <StackPanel x:Name="EmptyStart" HorizontalAlignment="Center" VerticalAlignment="Center" Margin="10">
+          <TextBlock Text="Comece com seus vídeos" FontSize="17" FontWeight="SemiBold" TextAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,9"/>
+          <Button x:Name="EmptyImport" Content="Importar vídeos" Style="{DynamicResource PrimaryAction}" Padding="12,6" HorizontalAlignment="Center"/>
+          <Button x:Name="EmptyOpen" Content="Abrir montagem…" Padding="9,4" Margin="0,6,0,0" HorizontalAlignment="Center"/>
+        </StackPanel>
+      </Grid>
+      <DockPanel Grid.Row="2" Margin="6,4"><Button x:Name="SmartPlay" Content="▶" Width="34" Padding="2" AutomationProperties.Name="Reproduzir ou pausar"/><TextBlock x:Name="MonitorTime" DockPanel.Dock="Right" Margin="6,0,0,0" VerticalAlignment="Center" FontSize="11"/><Slider x:Name="SmartSeek" Style="{DynamicResource InspectorSlider}" IsMoveToPointEnabled="True" Minimum="0" Maximum="1" AutomationProperties.Name="Posição do monitor" VerticalAlignment="Center"/></DockPanel>
+    </Grid>
+    <GridSplitter x:Name="ClipsDivider" Grid.Column="1" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Largura do painel de clipes" Focusable="True" KeyboardIncrement="8"/>
+    <GridSplitter x:Name="InspectorDivider" Grid.Column="3" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Columns" ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Largura do inspetor" Focusable="True" KeyboardIncrement="8"/>
+    <GridSplitter Grid.Row="1" Grid.ColumnSpan="5" HorizontalAlignment="Stretch" VerticalAlignment="Stretch" Background="Transparent" ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" AutomationProperties.Name="Altura da linha do tempo" Focusable="True" KeyboardIncrement="8"/>
+    <DockPanel x:Name="InspectorWorkspacePanel" Grid.Row="0" Grid.Column="4" Background="{DynamicResource Surface}">
+
+      <DockPanel x:Name="MontageInspectorHeader" DockPanel.Dock="Top" Margin="8,5,7,6" Background="Transparent">
+        <Button x:Name="Help" Content="?" Width="24" Height="24" Padding="0" FontSize="11" DockPanel.Dock="Right" AutomationProperties.Name="Ajuda da montagem"/>
+        <TextBlock x:Name="InspectorTitle" Text="Clipes" Style="{StaticResource PanelHeading}" AutomationProperties.LiveSetting="Polite"/>
+      </DockPanel>
+      <TextBlock x:Name="HelpText" DockPanel.Dock="Top" Visibility="Collapsed" TextWrapping="Wrap" Margin="9,2,9,7" Foreground="{DynamicResource Muted}" Text="Selecione uma ferramenta à esquerda. Arraste os clipes para reordenar e clique na régua para navegar."/>
+      <Grid ClipToBounds="True">
+      <Grid x:Name="InspectorDetail">
+        <Grid.RenderTransform><TranslateTransform/></Grid.RenderTransform>
+        <StackPanel x:Name="MediaInspector" Margin="9,2,9,6">
+          <TextBlock x:Name="MediaInspectorName" FontWeight="SemiBold" TextTrimming="CharacterEllipsis" TextWrapping="Wrap"/>
+          <TextBlock x:Name="MediaInspectorInfo" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" Margin="0,5,0,0"/>
+      <WrapPanel x:Name="MediaActions" Margin="0,8,0,0">
+        <Button x:Name="AddAgain" Content="+ Na sequência" Padding="6,3" ToolTip="Adicionar outra ocorrência da mídia selecionada"/>
+        <Button x:Name="Relink" Content="Localizar…" Padding="6,3" Margin="4,0,0,0" ToolTip="Localizar o arquivo original movido"/>
+      </WrapPanel>
+        </StackPanel>
+      <ScrollViewer x:Name="InspectorScroll" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Style="{DynamicResource ToolOptionsScroll}" Padding="8,0,6,6">
+        <StackPanel>
+          <Expander x:Name="ClipSection" Header="Clipe selecionado" Style="{DynamicResource ToolSection}" Foreground="{DynamicResource Halo.Text}">
+            <StackPanel x:Name="ClipFields" Margin="2,2,2,6">
+              <TextBlock x:Name="ClipName" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
+              <TextBlock Text="O que aparece neste recorte?" Margin="0,4,0,1"/><DockPanel><Button x:Name="SceneMemory" Content="⋯" DockPanel.Dock="Right" Margin="4,0,0,0" Padding="5,0" ToolTip="Memória de cenas" AutomationProperties.Name="Memória de cenas"/><ComboBox x:Name="SceneRole" AutomationProperties.Name="Categoria deste recorte"/></DockPanel>
+              <UniformGrid Columns="2" Margin="0,4"><StackPanel Margin="0,0,3,0"><TextBlock Text="Entrada (s)"/><TextBox x:Name="ClipIn" Style="{StaticResource ValueField}" AutomationProperties.Name="Entrada do clipe em segundos"/></StackPanel><StackPanel Margin="3,0,0,0"><TextBlock Text="Saída (s)"/><TextBox x:Name="ClipOut" Style="{StaticResource ValueField}" AutomationProperties.Name="Saída do clipe em segundos"/></StackPanel></UniformGrid>
+              <TextBlock Text="Som do clipe (%)"/><TextBox x:Name="ClipGain" Style="{StaticResource ValueField}" AutomationProperties.Name="Volume do clipe em porcentagem"/>
+            </StackPanel>
+          </Expander>
+          <Expander Header="Sequência e saída" x:Name="OutputSection" Style="{DynamicResource ToolSection}" Foreground="{DynamicResource Halo.Text}">
+            <StackPanel Margin="2,2,2,6">
+              <TextBlock Text="Duração final"/><ComboBox x:Name="TargetMode" AutomationProperties.Name="Modo de duração"/>
+              <StackPanel x:Name="TargetFields" Margin="0,4"><TextBlock Text="Duração desejada (s)"/><TextBox x:Name="Target" Style="{StaticResource ValueField}" AutomationProperties.Name="Duração desejada em segundos"/></StackPanel>
+              <TextBlock Text="Tela" Margin="0,4,0,1"/><ComboBox x:Name="Aspect" AutomationProperties.Name="Proporção da tela"/>
+              <UniformGrid Columns="2" Margin="0,4"><StackPanel Margin="0,0,3,0"><TextBlock Text="Resolução"/><ComboBox x:Name="Resolution" AutomationProperties.Name="Resolução"/></StackPanel><StackPanel Margin="3,0,0,0"><TextBlock Text="Quadros/s"/><ComboBox x:Name="FrameRate" AutomationProperties.Name="Quadros por segundo"/></StackPanel></UniformGrid>
+              <ComboBox x:Name="FillMode" AutomationProperties.Name="Enquadramento da montagem"/>
+            </StackPanel>
+          </Expander>
+          <Expander Header="Reprodução" x:Name="PreviewSection" Style="{DynamicResource ToolSection}" Foreground="{DynamicResource Halo.Text}">
+            <StackPanel Margin="2,2,2,6">
+              <TextBlock Text="Qualidade da prévia" Margin="0,0,0,2"/>
+              <ComboBox x:Name="PreviewQuality" AutomationProperties.Name="Qualidade da prévia"/>
+              <TextBlock Text="A qualidade da exportação é definida em Sequência e saída." Margin="0,5,0,0" Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+            </StackPanel>
+          </Expander>
+          <Expander Header="Áudio e trilha" x:Name="AudioSection" Style="{DynamicResource ToolSection}" Foreground="{DynamicResource Halo.Text}">
+            <StackPanel Margin="2,2,2,6"><ComboBox x:Name="AudioMode" AutomationProperties.Name="Áudio da montagem"/>
+              <StackPanel x:Name="MusicFields"><Button x:Name="ChooseMusic" Content="Escolher música…" HorizontalAlignment="Left" Padding="6,3" Margin="0,4"/><TextBlock x:Name="MusicName" TextTrimming="CharacterEllipsis" Foreground="{DynamicResource Muted}"/>
+                <UniformGrid Columns="2" Margin="0,4"><StackPanel Margin="0,0,3,0"><TextBlock Text="Início (s)"/><TextBox x:Name="MusicStart" Style="{StaticResource ValueField}" AutomationProperties.Name="Início da trilha"/></StackPanel><StackPanel Margin="3,0,0,0"><TextBlock Text="Volume (%)"/><TextBox x:Name="MusicGain" Style="{StaticResource ValueField}" AutomationProperties.Name="Volume da trilha"/></StackPanel></UniformGrid>
+              </StackPanel>
+            </StackPanel>
+          </Expander>
+          <Button x:Name="UpdateSequence" Content="Atualizar sequência" HorizontalAlignment="Left" Padding="7,4" Margin="0,5,0,0"/>
+        </StackPanel>
+      </ScrollViewer>
+      <ScrollViewer x:Name="TransitionsInspector" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Style="{DynamicResource ToolOptionsScroll}" Padding="9,0,7,8">
+        <StackPanel>
+          <TextBlock x:Name="TransitionHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,0,0,7"/>
+          <TextBlock Text="Aplicar em" Margin="0,0,0,2"/><ComboBox x:Name="TransitionPlacement" AutomationProperties.Name="Local da transição"/>
+          <TextBlock Text="Efeito" Margin="0,8,0,2"/><ComboBox x:Name="TransitionEffect" AutomationProperties.Name="Efeito de transição"/>
+          <DockPanel Margin="0,8,0,0"><TextBlock x:Name="TransitionLengthValue" DockPanel.Dock="Right" Foreground="{DynamicResource Halo.Accent}"/><TextBlock Text="Duração"/></DockPanel>
+          <Slider x:Name="TransitionLength" Minimum="0.2" Maximum="2" Value="0.3" TickFrequency="0.1" SmallChange="0.1" LargeChange="0.2" IsSnapToTickEnabled="True" IsMoveToPointEnabled="True" AutomationProperties.Name="Duração da transição em segundos" Margin="0,2,0,6"/>
+          <WrapPanel><Button x:Name="ApplyTransition" Content="Aplicar" Style="{DynamicResource PrimaryAction}" Padding="8,4" Margin="0,0,5,4"/><Button x:Name="ClearTransition" Content="Remover" Padding="7,4" Margin="0,0,0,4"/></WrapPanel>
+        </StackPanel>
+      </ScrollViewer>
+        <Grid x:Name="DirectorWorkspace" Visibility="Collapsed">
+          <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <ScrollViewer x:Name="DirectorScroll" Grid.Row="0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Style="{DynamicResource ToolOptionsScroll}" Padding="9,5,7,8">
+        <StackPanel x:Name="DirectorPanel">
+          <TextBlock x:Name="GuideSelection" TextTrimming="CharacterEllipsis" Margin="0,1,0,7" Foreground="{DynamicResource Muted}"/>
+          <DockPanel>
+            <Button x:Name="ShotHelp" DockPanel.Dock="Right" Width="24" Height="24" Content="?" Padding="0" FontSize="11" AutomationProperties.Name="Ajuda da análise de tomadas"/>
+            <Button x:Name="AnalyzeShots" Content="Detectar tomadas" HorizontalAlignment="Left" Padding="7,3" ToolTip="Procurar mudanças de imagem no recorte do clipe selecionado"/>
+          </DockPanel>
+          <TextBlock x:Name="ShotHelpText" Visibility="Collapsed" TextWrapping="Wrap" Margin="0,3" Foreground="{DynamicResource Muted}" Text="O programa procura mudanças de imagem no recorte e mede cada tomada. Selecione uma para conferir o quadro e o som no monitor. Você pode identificar o assunto, usar o trecho e desfazer a escolha."/>
+          <ListBox x:Name="ShotList" Style="{StaticResource MediaList}" Visibility="Collapsed" MaxHeight="160" Margin="0,4,0,0" AutomationProperties.Name="Tomadas encontradas no recorte">
+            <ListBox.ItemTemplate><DataTemplate><Grid>
+              <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition/></Grid.ColumnDefinitions>
+              <Border Width="58" Height="34" Background="{DynamicResource Halo.Monitor}"><Image Source="{Binding Picture}" Width="{Binding ImageWidth}" Height="{Binding ImageHeight}" Stretch="Fill"/></Border>
+              <StackPanel Grid.Column="1" Margin="4,0,0,0" VerticalAlignment="Center"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding Interval}" Foreground="{DynamicResource Muted}" FontSize="11"/></StackPanel>
+            </Grid></DataTemplate></ListBox.ItemTemplate>
+          </ListBox>
+          <Border Height="1" Margin="0,9,0,7" Background="{DynamicResource Edge}"/>
+          <DockPanel>
+            <Button x:Name="DirectorHelp" DockPanel.Dock="Right" Width="24" Height="24" Content="?" Padding="0" FontSize="11" AutomationProperties.Name="Ajuda do guia de cenas"/>
+            <ComboBox x:Name="GuideCategory" Margin="0,0,5,0" AutomationProperties.Name="Categoria a localizar no clipe selecionado"/>
+          </DockPanel>
+          <StackPanel x:Name="GuideHelpPanel" Visibility="Collapsed" Margin="0,5,0,6"><TextBlock TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Text="Escolha uma categoria para buscar marcações desse clipe. Confira o trecho no monitor antes de usá-lo."/><Button x:Name="SceneOpenAssistant" Content="Abrir Assistente do editor" Padding="6,3" HorizontalAlignment="Left" Margin="0,4,0,0"/></StackPanel>
+          <Button x:Name="GuideFind" Content="Buscar cena marcada" HorizontalAlignment="Left" Padding="8,4" Margin="0,6,0,3"/>
+          <TextBlock x:Name="DirectorFeedback" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Margin="0,2" AutomationProperties.LiveSetting="Polite"/>
+          <Button x:Name="DirectorIdentify" Visibility="Collapsed" Content="Identificar o recorte…" HorizontalAlignment="Left" Margin="0,4,0,0" Padding="6,3"/>
+        </StackPanel>
+      </ScrollViewer>
+      <DockPanel x:Name="DirectorReview" Grid.Row="1" MaxHeight="165" Visibility="Collapsed" Margin="8,0,6,5">
+        <WrapPanel DockPanel.Dock="Bottom" Margin="0,4,0,0"><Button x:Name="DirectorApply" Content="Usar este trecho" Padding="7,3" Style="{DynamicResource PrimaryAction}" Margin="0,0,4,3"/><Button x:Name="ScenePreview" Content="Ver no monitor" Padding="6,3" Margin="0,0,4,3"/><Button x:Name="DirectorDiscard" Content="Fechar" Padding="6,3" Margin="0,0,0,3"/><Button x:Name="DirectorUndo" Visibility="Collapsed" Content="Desfazer" Padding="6,3" Margin="0,0,4,3" ToolTip="Desfazer o recorte"/><Button x:Name="DirectorRedo" Visibility="Collapsed" Content="Refazer" Padding="6,3" Margin="0,0,0,3" ToolTip="Refazer o recorte"/></WrapPanel>
+        <ScrollViewer x:Name="DirectorPlanScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Style="{DynamicResource ToolOptionsScroll}">
+          <StackPanel>
+            <TextBlock x:Name="DirectorPlanTitle" FontWeight="SemiBold" Margin="1,2,0,4"/>
+            <TextBlock x:Name="DirectorPlanText" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" AutomationProperties.Name="Intervalo e evidência da cena" AutomationProperties.LiveSetting="Polite"/>
+            <StackPanel x:Name="ShotDetails" Visibility="Collapsed" Margin="0,5,0,0">
+              <TextBlock Text="Assunto da tomada" Margin="0,0,0,2"/>
+              <ComboBox x:Name="ShotRole" AutomationProperties.Name="Classificar a tomada selecionada"/>
+              <Expander x:Name="ShotMetricsPanel" Header="Detalhes da análise" Style="{DynamicResource ToolSection}" Foreground="{DynamicResource Halo.Text}" Margin="0,5,0,2">
+                <TextBlock x:Name="ShotMetrics" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" AutomationProperties.Name="Medições da tomada"/>
+              </Expander>
+            </StackPanel>
+          </StackPanel>
+        </ScrollViewer>
+      </DockPanel>
+        </Grid>
+      </Grid>
+
+
+      </Grid>
+    </DockPanel>
+    <DockPanel Grid.Row="2" Grid.ColumnSpan="5" Background="{DynamicResource Surface}">
+      <DockPanel DockPanel.Dock="Top" Margin="8,5">
+        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+          <Button x:Name="ToggleClipsPanel" Content="Ocultar clipes" Padding="6,2" Margin="0,0,3,0"/>
+          <Button x:Name="ToggleInspectorPanel" Content="Ocultar ajustes" Padding="6,2"/>
+        </StackPanel>
+        <WrapPanel VerticalAlignment="Center"><TextBlock Text="Linha do tempo" Style="{StaticResource PanelHeading}" Margin="0,0,10,0"/><TextBlock x:Name="SequenceSummary" VerticalAlignment="Center" Foreground="{DynamicResource Muted}"/></WrapPanel>
+      </DockPanel>
+      <WrapPanel DockPanel.Dock="Top" Margin="5,0,5,4">
+        <Button x:Name="SequenceUndo" Content="&#xE7A7;" FontFamily="Segoe MDL2 Assets" Padding="7,2" AutomationProperties.Name="Desfazer edição" ToolTip="Desfazer (Ctrl + Z)"/>
+        <Button x:Name="SequenceRedo" Content="&#xE7A6;" FontFamily="Segoe MDL2 Assets" Padding="7,2" Margin="3,0,5,0" AutomationProperties.Name="Refazer edição" ToolTip="Refazer (Ctrl + Y)"/>
+        <Button x:Name="SequenceSplit" Content="Dividir" Padding="7,2" Margin="0,0,5,0" ToolTip="Dividir na agulha (Ctrl + B)"/>
+        <Button x:Name="MoveLeft" Content="←" AutomationProperties.Name="Mover clipe para antes" ToolTip="Mover para antes (Ctrl + ←)" Padding="6,2"/><Button x:Name="MoveRight" Content="→" AutomationProperties.Name="Mover clipe para depois" ToolTip="Mover para depois (Ctrl + →)" Padding="6,2" Margin="3,0"/>
+        <Button x:Name="RemoveClip" Content="Remover" Padding="6,2" ToolTip="Remover da sequência (Delete)"/>
+        <Button x:Name="ZoomOut" Content="−" Padding="6,2" Margin="9,0,2,0" AutomationProperties.Name="Reduzir zoom da sequência"/><Button x:Name="ZoomIn" Content="+" Padding="6,2" AutomationProperties.Name="Ampliar sequência"/><TextBlock x:Name="ZoomLabel" VerticalAlignment="Center" FontSize="11" Margin="5,0"/>
+        <CheckBox x:Name="SequenceSnap" Content="Ímã" IsChecked="True" Foreground="{DynamicResource Halo.Text}" VerticalAlignment="Center" Margin="8,0,0,0" ToolTip="Encaixar a agulha e as bordas arrastadas aos limites próximos" AutomationProperties.Name="Encaixe magnético"/>
+        <TextBlock x:Name="SequenceTimecode" VerticalAlignment="Center" Margin="10,0,3,0" Foreground="{DynamicResource Halo.Accent}" FontFamily="Consolas" AutomationProperties.Name="Tempo da agulha"/>
+      </WrapPanel>
+      <ScrollViewer x:Name="SequenceTracksScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" CanContentScroll="False" Focusable="False" Style="{DynamicResource ToolOptionsScroll}">
+      <Grid x:Name="SequenceTrackSurface" Background="{DynamicResource Halo.Background}" ClipToBounds="True" MinHeight="70">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="68"/><ColumnDefinition/></Grid.ColumnDefinitions>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+        <Border Grid.RowSpan="2" Background="{DynamicResource Halo.Surface}" BorderBrush="{DynamicResource Halo.Border}" BorderThickness="0,0,1,0"/>
+        <TextBlock Text="Tempo" VerticalAlignment="Center" Margin="9,0" Foreground="{DynamicResource Muted}" FontSize="11"/>
+        <StackPanel Grid.Row="1">
+          <Border x:Name="SequenceVideoTrack" Height="58" Padding="8,0" Background="Transparent" BorderBrush="{DynamicResource Halo.Border}" BorderThickness="0,0,0,1"
+                  Focusable="True" AutomationProperties.Name="Trilha de vídeo"><TextBlock Text="V1 · Vídeo" VerticalAlignment="Center" FontWeight="SemiBold" FontSize="11"/></Border>
+          <Button x:Name="SequenceOriginalAudio" Content="A1 · Som" Height="32" Padding="3,0" ToolTip="Ativar ou silenciar o som dos vídeos" AutomationProperties.Name="Som dos vídeos"/>
+          <Button x:Name="SequenceMusicAudio" Content="A2 · Trilha" Height="28" Padding="3,0" Visibility="Collapsed" ToolTip="Ativar ou silenciar a trilha contínua" AutomationProperties.Name="Trilha contínua"/>
+        </StackPanel>
+        <Canvas x:Name="SequenceRuler" Grid.Column="1" Height="24" Background="{DynamicResource Halo.Surface}" ClipToBounds="True" Visibility="Collapsed" Focusable="True" AutomationProperties.Name="Régua de tempo" ToolTip="Clique ou arraste para posicionar a agulha. Use as setas para avançar ou voltar um quadro."/>
+        <ListBox x:Name="Sequence" Grid.Row="1" Grid.Column="1" Style="{StaticResource MediaList}" ItemContainerStyle="{StaticResource TimelineItem}" Padding="0" ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="False" AutomationProperties.Name="Clipes da sequência">
+          <ListBox.Resources>
+            <Style TargetType="ScrollBar">
+              <Setter Property="Height" Value="11"/>
+              <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ScrollBar">
+                <Border Background="{DynamicResource Halo.Surface}" BorderBrush="{DynamicResource Halo.Border}" BorderThickness="0,1,0,0">
+                  <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}">
+                    <Track.DecreaseRepeatButton><RepeatButton Command="ScrollBar.PageLeftCommand" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.DecreaseRepeatButton>
+                    <Track.Thumb><Thumb Margin="1,2"><Thumb.Template><ControlTemplate TargetType="Thumb"><Border x:Name="ThumbSurface" Background="{DynamicResource Halo.Border}" CornerRadius="4"/><ControlTemplate.Triggers><Trigger Property="IsMouseOver" Value="True"><Setter TargetName="ThumbSurface" Property="Background" Value="{DynamicResource Halo.Text.Secondary}"/></Trigger></ControlTemplate.Triggers></ControlTemplate></Thumb.Template></Thumb></Track.Thumb>
+                    <Track.IncreaseRepeatButton><RepeatButton Command="ScrollBar.PageRightCommand" Focusable="False"><RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template></RepeatButton></Track.IncreaseRepeatButton>
+                  </Track>
+                </Border>
+              </ControlTemplate></Setter.Value></Setter>
+            </Style>
+          </ListBox.Resources>
+          <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+          <ListBox.ItemTemplate><DataTemplate>
+            <Grid Width="{Binding Width}" Height="{Binding TrackHeight}" ClipToBounds="True" Background="Transparent" ToolTip="{Binding Detail}">
+              <Grid.RowDefinitions><RowDefinition Height="58"/><RowDefinition Height="{Binding AudioHeight}"/></Grid.RowDefinitions>
+              <Border Margin="1" CornerRadius="4" Background="{DynamicResource Halo.Layer.Video}" BorderBrush="{DynamicResource Halo.Layer.Video}" BorderThickness="1" ClipToBounds="True">
+                <DockPanel Margin="5,3" LastChildFill="True">
+                  <Border DockPanel.Dock="Left" ClipToBounds="True" Width="46" Margin="0,1,6,1" CornerRadius="2" Background="{DynamicResource Halo.Monitor}">
+                    <Border.Style><Style TargetType="Border"><Style.Triggers><DataTrigger Binding="{Binding ShowPicture}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers></Style></Border.Style>
+                    <Image Source="{Binding Picture}" Stretch="UniformToFill"/>
+                  </Border>
+                  <StackPanel VerticalAlignment="Center" TextElement.Foreground="{DynamicResource Halo.Track.Text}"><TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis"/><TextBlock Text="{Binding At}" Foreground="{DynamicResource Halo.Track.Text}" FontSize="10" TextTrimming="CharacterEllipsis"/></StackPanel>
+                </DockPanel>
+              </Border>
+              <Border x:Name="TrimInHandle" Height="33" Width="5" HorizontalAlignment="Left" Background="{DynamicResource Halo.Layer.Video}" CornerRadius="2" Cursor="SizeWE" ToolTip="Arraste para aparar o início"/>
+              <Border x:Name="TrimOutHandle" Height="33" Width="5" HorizontalAlignment="Right" Background="{DynamicResource Halo.Layer.Video}" CornerRadius="2" Cursor="SizeWE" ToolTip="Arraste para aparar o fim"/>
+              <Border Grid.Row="1" Margin="1,2" Background="{Binding AudioBackground}" CornerRadius="3" ClipToBounds="True">
+                <Grid><Path Data="{Binding AudioWave}" Fill="{DynamicResource Halo.Track.Text}" Opacity="{Binding AudioOpacity}" Stretch="None" HorizontalAlignment="Left" VerticalAlignment="Top" IsHitTestVisible="False"/>
+                  <TextBlock Text="Sem áudio" Foreground="{DynamicResource Halo.Text.Secondary}" FontSize="10" Margin="5,0" VerticalAlignment="Center">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasClipAudio}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                  </TextBlock>
+                </Grid>
+              </Border>
+            </Grid>
+          </DataTemplate></ListBox.ItemTemplate>
+        </ListBox>
+        <Canvas x:Name="SequenceMarks" Grid.Row="1" Grid.Column="1" ClipToBounds="True"/>
+        <Canvas x:Name="SequenceGestureOverlay" Grid.Row="1" Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False"/>
+        <Canvas x:Name="SequenceCursor" Grid.RowSpan="2" Grid.Column="1" ClipToBounds="True" IsHitTestVisible="False">
+          <Border x:Name="SequencePlayhead" Width="1.5" Height="{Binding ActualHeight, ElementName=SequenceCursor}" Background="{DynamicResource Halo.Accent}" Visibility="Collapsed"/>
+          <Polygon x:Name="SequenceNeedle" Points="0,0 10,0 10,5 5,9 0,5" Fill="{DynamicResource Halo.Accent}" Visibility="Collapsed"/>
+        </Canvas>
+        <TextBlock x:Name="SeqEmpty" Grid.Row="1" Grid.Column="1" Text="Importe ou arraste vídeos para montar a sequência." HorizontalAlignment="Center" VerticalAlignment="Center" Foreground="{DynamicResource Muted}" TextWrapping="Wrap" TextAlignment="Center" Margin="8" IsHitTestVisible="False"/>
+      </Grid>
+      </ScrollViewer>
+    </DockPanel>
+  </Grid>
+  <ContentControl Grid.Row="2" x:Name="SmartTutorialHost" Visibility="Collapsed" HorizontalContentAlignment="Stretch"/>
+  <DockPanel Grid.Row="3" Margin="8,3" LastChildFill="True">
+    <Button x:Name="Cancel" DockPanel.Dock="Right" Content="Cancelar" Padding="7,2" Visibility="Collapsed"/>
+    <ProgressBar x:Name="Progress" DockPanel.Dock="Right" VerticalAlignment="Center" Width="78" Height="5" Margin="5,0" Minimum="0" Maximum="100" Visibility="Collapsed" AutomationProperties.Name="Progresso da montagem"/>
+    <StackPanel x:Name="ExportActions" DockPanel.Dock="Right" Orientation="Horizontal" Visibility="Collapsed" Margin="6,0,0,0">
+      <Button x:Name="OpenExportedVideo" Content="Abrir vídeo" Padding="7,2" Margin="0,0,4,0"/>
+      <Button x:Name="OpenExportFolder" Content="Abrir pasta" Padding="7,2"/>
+    </StackPanel>
+    <TextBlock x:Name="SmartStatus" VerticalAlignment="Center" MaxHeight="42" Text="Importe vídeos para começar a montagem." TextTrimming="CharacterEllipsis" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite"/>
+  </DockPanel>
+</Grid>

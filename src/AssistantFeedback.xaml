@@ -1,0 +1,46 @@
+<Grid xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+      xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Margin="18,12,18,14">
+  <Grid.Resources>
+    <Style x:Key="ReportField" TargetType="TextBox">
+      <Setter Property="Background" Value="{DynamicResource Back}"/><Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+      <Setter Property="BorderBrush" Value="{DynamicResource Edge}"/><Setter Property="CaretBrush" Value="White"/>
+      <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="AcceptsReturn" Value="True"/><Setter Property="VerticalScrollBarVisibility" Value="Auto"/>
+      <Setter Property="Padding" Value="7,4"/>
+    </Style>
+    <Style x:Key="ReportLabel" TargetType="Label">
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="0,5,0,3"/>
+      <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Window}}"/>
+    </Style>
+  </Grid.Resources>
+  <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,3,0">
+      <DockPanel><Button x:Name="TutorialStart" DockPanel.Dock="Right" Content="Tutorial" Padding="5,2" VerticalAlignment="Center" ToolTip="Como preparar e compartilhar seu relato" AutomationProperties.Name="Tutorial de relatos"/>
+        <Label Content="_O que aconteceu?" Target="{Binding ElementName=Description}" Style="{StaticResource ReportLabel}"/></DockPanel>
+      <TextBox x:Name="Description" Height="64" Style="{StaticResource ReportField}" AutomationProperties.Name="O que aconteceu?"/>
+      <Label Content="O que você _esperava? (opcional)" Target="{Binding ElementName=Expected}" Style="{StaticResource ReportLabel}"/>
+      <TextBox x:Name="Expected" Height="45" Style="{StaticResource ReportField}" AutomationProperties.Name="O que você esperava? Opcional"/>
+      <CheckBox x:Name="IncludeContext" Margin="0,9,0,4" Content="Incluir a pergunta e a resposta atuais" IsChecked="False" Visibility="Collapsed"/>
+      <Label Content="Texto do _relato" Target="{Binding ElementName=Preview}" Style="{StaticResource ReportLabel}"/>
+      <TextBox x:Name="Preview" Height="106" IsReadOnly="True" Style="{StaticResource ReportField}" AutomationProperties.Name="Texto exato do relato"/>
+    </StackPanel>
+  </ScrollViewer>
+  <ScrollViewer Grid.Row="1" Margin="0,6,0,0" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+    <ScrollViewer.Style><Style TargetType="ScrollViewer"><Style.Triggers>
+      <DataTrigger Binding="{Binding Visibility, ElementName=TutorialHost}" Value="Visible"><Setter Property="MaxHeight" Value="40"/></DataTrigger>
+    </Style.Triggers></Style></ScrollViewer.Style>
+    <StackPanel>
+      <TextBlock x:Name="DeliveryHint" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" Visibility="Collapsed"/>
+      <TextBlock x:Name="ReportStatus" TextWrapping="Wrap" Foreground="{DynamicResource Muted}" AutomationProperties.LiveSetting="Polite"/>
+    </StackPanel>
+  </ScrollViewer>
+  <ContentControl Grid.Row="2" x:Name="TutorialHost" Visibility="Collapsed" Focusable="False" Margin="0,4,0,0"/>
+  <WrapPanel Grid.Row="3" HorizontalAlignment="Right" Margin="0,9,0,0">
+    <Button x:Name="Close" Content="Fechar" IsCancel="True" Padding="8,4" Margin="0,0,5,3"/>
+    <Button x:Name="Email" Content="Enviar por e-mail" IsEnabled="False" ToolTip="Abrir uma mensagem no seu e-mail para revisar e enviar" Padding="8,4" Margin="0,0,5,3"/>
+    <Button x:Name="Copy" Content="Copiar texto" Padding="8,4" Margin="0,0,5,3"/>
+    <Button x:Name="OpenFolder" Content="Abrir pasta" Visibility="Collapsed" Padding="8,4" Margin="0,0,5,3"/>
+    <Button x:Name="RetryDelivery" Content="Tentar enviar" Visibility="Collapsed" Padding="8,4" Margin="0,0,5,3"/>
+    <Button x:Name="Save" Content="Salvar relato" FontWeight="SemiBold" Background="#A32F46" Padding="10,4" Margin="0,0,0,3"/>
+  </WrapPanel>
+</Grid>
